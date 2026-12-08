@@ -1,0 +1,8 @@
+# CHRLS Production — static site (already built: nothing to compile on Netlify)
+[build]
+  publish = "site"
+  functions = "netlify/functions"
+  command = "echo 'static site, nothing to build'"
+
+[functions]
+  node_bundler = "esbuild"

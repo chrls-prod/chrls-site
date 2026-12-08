@@ -1,0 +1,42 @@
+{
+ "pages_dir": "/home/claude/site/project",
+ "assets_map": "/tmp/site_build/found.json",
+ "work_dir": "/tmp/site_build/work",
+ "out_dir": "/tmp/site_build/site",
+ "fonts_dir": "/tmp/site_build/npm/node_modules",
+ "brand_dir": "/home/claude/site/brand",
+ "chrome": "/usr/bin/google-chrome",
+ "og_sources": {
+  "default": "/home/claude/assets/hero2/hero-poster.jpg",
+  "V3": "/home/claude/assets/hero2/hero-poster.jpg",
+  "Categorie": "/home/claude/assets/hero2/hero-poster.jpg",
+  "Legal": "/home/claude/assets/hero2/hero-poster.jpg",
+  "Projet-RQ": "/home/claude/assets/ronq/rq8.jpg",
+  "Projet-EN": "/home/claude/assets/energy/en15.jpg",
+  "Projet-SSS": "/home/claude/assets/sss2.jpg",
+  "Projet-MC-STV": "/home/claude/assets/mc/stv.jpg",
+  "Projet-MC-KRO": "/home/claude/assets/mc/kro.jpg",
+  "Projet-MC-PAS": "/home/claude/assets/mc/pas.jpg",
+  "Projet-RCF": "/home/claude/assets/minia/rcf.jpg",
+  "Projet-RGCH": "/home/claude/assets/rgch/d2.jpg",
+  "Projet-WEC": "/home/claude/assets/wec/wec4.jpg",
+  "Projet-12H": "/home/claude/assets/12h/h14.jpg",
+  "Projet-DUC": "/home/claude/assets/ducati/du6.jpg",
+  "Projet-SBGT": "/home/claude/assets/build_new.jpg",
+  "Projet-SBGN": "/home/claude/assets/minia/sbgn.jpg",
+  "Projet-MDA": "/home/claude/assets/mda/m03.jpg",
+  "Projet-LOU": "/home/claude/assets/minia/louise2.jpg",
+  "Projet-ELX": "/home/claude/assets/minia/elixir.jpg",
+  "Projet-MON": "/home/claude/assets/minia/mona.jpg",
+  "Projet-BIV": "/home/claude/assets/biv/biv1.jpg",
+  "Projet-SER": "/home/claude/assets/other.jpg",
+  "Projet-ECL": "/home/claude/assets/emp/ecl_cover.jpg",
+  "Projet-EMP": "/home/claude/assets/emp/p04.jpg",
+  "Projet-MOTO": "/home/claude/assets/personal.jpg"
+ },
+ "hero_video": {
+  "big": "/tmp/site_build/vid/hero-1080.mp4",
+  "small": "/tmp/site_build/vid/hero-720.mp4"
+ },
+ "_note": "Paths on the machine that ran the last build. pages_dir: the canvas pages (*.dc.html); assets_map: blob id -> original file."
+}

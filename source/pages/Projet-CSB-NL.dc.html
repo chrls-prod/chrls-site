@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Centre Sportif du Bertransart — CHRLS Production</title>
+<script src="./support.js"></script>
+<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0A0B}
+html{scroll-behavior:smooth}
+*{box-sizing:border-box}
+a{color:#EDEDED;text-decoration:none}a:hover{color:#FFFFFF}
+::selection{background:var(--acc);color:#0A0A0B}
+.bebas{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;letter-spacing:.025em}
+.cap{font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase}
+@keyframes up{to{transform:translateY(0)}}
+@keyframes fadeIn{to{opacity:1}}
+@keyframes blurIn{from{filter:blur(12px);opacity:.08;transform:translateY(10px)}to{filter:blur(0);opacity:1;transform:none}}
+.fi{opacity:0;animation:fadeIn 1s ease forwards}
+.bt{display:inline-block;animation:blurIn 1.1s cubic-bezier(.2,.8,.2,1) both}
+
+/* NAV — gradient blur bar, items fade out in blur when scrolling down */
+.nav-wrap{position:fixed;top:0;left:0;right:0;z-index:50;opacity:0;animation:fadeIn .8s ease var(--d) forwards}
+.nav{position:relative;isolation:isolate;display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:76px;padding:16px clamp(20px,4vw,56px)}
+.nav-blur{position:absolute;left:0;right:0;top:0;height:150px;z-index:-1;pointer-events:none;opacity:1}
+.nav-blur span{position:absolute;inset:0}
+.nb0{background:linear-gradient(180deg,rgba(10,10,11,.6) 0%,rgba(10,10,11,.25) 55%,rgba(10,10,11,0) 100%)}
+.nb1{-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 55%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 55%,transparent 100%)}
+.nb2{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 35%,transparent 75%);mask-image:linear-gradient(to bottom,#000 0%,#000 35%,transparent 75%)}
+.nb3{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(to bottom,#000 0%,transparent 50%);mask-image:linear-gradient(to bottom,#000 0%,transparent 50%)}
+@supports (animation-timeline: scroll()){
+  .nav-blur{animation:navBlurIn linear both;animation-timeline:scroll(root);animation-range:0 160px}
+}
+@keyframes navBlurIn{from{opacity:0}to{opacity:1}}
+.nav-item{transition:opacity .55s ease,filter .55s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
+.nav-hide .nav-item{opacity:0;filter:blur(10px);transform:translateY(-10px);pointer-events:none}
+.navl{font-size:14px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+.roll{display:inline-block;overflow:hidden;height:1.2em;line-height:1.2em;vertical-align:top}
+.roll span{display:block;transition:transform .45s cubic-bezier(.7,0,.2,1)}
+.roll span::after{content:attr(data-t);display:block}
+a:hover .roll span{transform:translateY(-50%)}
+.lang{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:44px;font-size:12px;font-weight:500;letter-spacing:.12em;color:#959595;position:relative}
+.lang:hover{color:#FFFFFF}
+.lang-on{color:#FFFFFF}
+.lang-on::after{content:"";position:absolute;left:11px;right:11px;bottom:9px;height:1px;background:#FFFFFF}
+.pill{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border-radius:999px;font-size:14px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;border:1px solid rgba(255,255,255,.5);color:#FFFFFF;transition:background .3s,color .3s,border-color .3s}
+.pill:hover{background:#FFFFFF;color:#0A0A0B;border-color:#FFFFFF}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 28px;border-radius:999px;font-weight:500;font-size:16px;border:0;cursor:pointer;font-family:inherit;transition:background .3s,color .3s,transform .3s}
+.btn svg{flex:none;margin-inline-end:-6px}
+.btn-solid{background:var(--acc);color:#0A0A0B}
+.btn-solid:hover{background:#FFFFFF;color:#0A0A0B;transform:translateY(-2px)}
+.btn-ghost{background:rgba(255,255,255,.08);color:#FFFFFF;border:1px solid rgba(255,255,255,.22)}
+.btn-ghost:hover{background:rgba(255,255,255,.16);color:#FFFFFF}
+.ww{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#FFFFFF}
+.ww-dot{width:8px;height:8px;border-radius:50%;background:#3DDC84;box-shadow:0 0 0 0 rgba(61,220,132,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
+.ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;letter-spacing:.18em;color:rgba(255,255,255,.35);text-transform:uppercase;text-align:center;padding:12px}
+.field{display:flex;flex-direction:column;gap:8px}
+.field input,.field textarea,.field select{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:12px;color:#FFFFFF;font:inherit;font-size:16px;padding:14px 16px;outline:none;transition:border-color .3s,background .3s}
+.field select option{color:#0A0A0B}
+.field input::placeholder,.field textarea::placeholder{color:#959595;opacity:1}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--acc);background:rgba(255,255,255,.1)}
+.lnk{transition:color .3s}
+.lnk:hover{color:var(--acc)}
+@supports (animation-timeline: view()){
+  .rv{animation:rv linear both;animation-timeline:view();animation-range:entry 0% cover 25%}
+  .bw{animation:blurIn linear both;animation-timeline:view();animation-range:entry calc(15% + var(--i) * 1%) cover calc(28% + var(--i) * 1%)}
+}
+@keyframes rv{from{opacity:0;transform:translateY(56px);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+@media (max-width:760px){
+  .nav-links{display:none !important}
+  .hide-sm{display:none !important}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+/* ===== Past the end of a page: pull and the page lifts, CHRLS shows underneath; let go and it settles back ===== */
+.pull-mark{position:fixed;left:0;right:0;bottom:0;z-index:45;pointer-events:none;visibility:hidden;display:flex;justify-content:center;overflow:hidden;padding:2vw clamp(20px,4vw,56px) 2.4vw;background:radial-gradient(ellipse 60% 100% at 50% 100%,rgba(151,170,184,.16) 0%,rgba(10,10,11,0) 70%),#0A0A0B;clip-path:inset(calc(100% - var(--pull, 0px)) 0 0 0)}
+.pull-mark .bebas{display:block;font-size:min(23vw,260px);line-height:.78;white-space:nowrap;color:#EDEDED}
+html.pulling .pull-mark{visibility:visible}
+html.pulling #top > :not(.nav-wrap):not(.logo-c):not(.pull-mark){transform:translateY(calc(-1 * var(--pull, 0px)))}
+html.pull-end{overscroll-behavior-y:none}
+/* page to page: a soft cross-fade instead of a hard cut (browsers without support simply cut) */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.4s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+}
+
+/* project / page titles with the load blur: own line under their label */
+h1.bt{display:block}
+
+/* ===== Touch screens: on the home page (project cards, process titles, client logos) the hover effect plays when the element crosses the middle of the screen. Category tiles and project pages: no automatic hover. ===== */
+@media (hover:none){
+  @supports (animation-timeline: view()){
+    .ctile,.collab,.pstep{view-timeline-name:--hv;view-timeline-axis:block}
+    .ctile .ctile-media{animation:hvMedia linear both;animation-timeline:--hv;animation-range:cover 0% cover 100%}
+    .ctile .ctile-name{animation:hvLift linear both;animation-timeline:--hv;animation-range:cover 0% cover 100%}
+    .ctile .ctile-go{animation:hvGo linear both;animation-timeline:--hv;animation-range:cover 0% cover 100%}
+    .collab .clogo{animation:hvLogoOn linear both;animation-timeline:--hv;animation-range:cover 0% cover 100%}
+    .pstep .pstep-t{animation:hvAcc linear both;animation-timeline:--hv;animation-range:cover 0% cover 100%}
+  }
+  @supports not (animation-timeline: view()){
+    .ctile .ctile-media{filter:saturate(.7)}
+    .ctile .ctile-go{opacity:1;transform:none}
+  }
+}
+@keyframes hvMedia{0%,28%,72%,100%{filter:saturate(.16) brightness(.96);transform:none}40%,60%{filter:saturate(1) brightness(1);transform:scale(1.06)}}
+@keyframes hvLift{0%,28%,72%,100%{transform:none}40%,60%{transform:translateY(-8px)}}
+@keyframes hvGo{0%,28%,72%,100%{opacity:0;transform:translateY(10px)}40%,60%{opacity:1;transform:none}}
+@keyframes hvLogoOn{0%,28%,72%,100%{opacity:.85;transform:none}40%,60%{opacity:1;transform:scale(1.05)}}
+@keyframes hvAcc{0%,28%,72%,100%{color:#EDEDED}40%,60%{color:var(--acc)}}
+
+/* ===== Steps arrive alternately from the left and from the right ===== */
+@supports (animation-timeline: view()){
+  .srow.rv:nth-child(odd),.pstep.rv:nth-child(odd){animation-name:fromL}
+  .srow.rv:nth-child(even),.pstep.rv:nth-child(even){animation-name:fromR}
+}
+@keyframes fromL{from{opacity:0;transform:translateX(-110px);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes fromR{from{opacity:0;transform:translateX(110px);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+
+/* ===== Phone nav on the home page: languages left, contact bubble top right ===== */
+@media (max-width:760px){ .nav-r{flex:1;justify-content:space-between} }
+@media (prefers-reduced-motion:reduce){ .srow.rv,.pstep.rv,.ctile .ctile-media,.ctile .ctile-name,.ctile .ctile-go,.collab .clogo,.pstep .pstep-t{animation:none !important} }
+/* ===== GLOW — atmospheric gradient (pale blue · white · subtle peach) with film grain ===== */
+.glow{position:absolute;left:0;right:0;top:0;bottom:0;z-index:0;pointer-events:none;overflow:hidden}
+.glow::before{content:"";position:absolute;inset:0;background:var(--gb)}
+.glow::after{content:"";position:absolute;inset:-64px;background:url(/_blob/b505d295fdcefe58c57a8c96e976cffe) repeat;background-size:128px 128px;mix-blend-mode:overlay;opacity:var(--gn,.32);animation:grain .6s steps(1) infinite;will-change:transform}
+@keyframes grain{0%{transform:translate(0,0)}12%{transform:translate(-23px,41px)}25%{transform:translate(37px,-13px)}37%{transform:translate(-51px,-29px)}50%{transform:translate(11px,53px)}62%{transform:translate(47px,19px)}75%{transform:translate(-9px,-47px)}87%{transform:translate(-41px,7px)}100%{transform:translate(0,0)}}
+.glow-a{--gb:
+  linear-gradient(180deg,#0A0A0B 0px,rgba(10,10,11,.8) calc(var(--pt) * .14),rgba(10,10,11,0) calc(var(--pt) * .5)),
+  linear-gradient(0deg,#0A0A0B 0px,rgba(10,10,11,.85) 120px,rgba(10,10,11,0) 480px),
+  radial-gradient(ellipse 100vw calc((var(--pt) + 30vw) * 1.3) at 31% calc(var(--pt) + 30vw),#F9F2EC 0%,#F2E1D6 8%,#E8D5CB 14%,#D3D6D8 22%,#B8C6CF 30%,#97AAB8 40%,#6C8093 52%,#435167 64%,#262F3F 77%,#141820 89%,#0A0A0B 100%)}
+.glow-b{--gb:
+  radial-gradient(48vw 46% at 88% 46%,rgba(238,176,150,.13) 0%,rgba(238,176,150,0) 100%),
+  linear-gradient(180deg,#0A0A0B 0%,#141922 13%,#283141 42%,#141922 72%,#0A0A0B 100%)}
+.glow-c{--gb:
+  radial-gradient(ellipse 110% 130% at 100% 0%,#FFF5EC 0%,#F2D6C6 6%,#DCD2CC 10%,#BFCAD1 16%,#94A7B5 26%,#62768A 38%,#3A475B 52%,#222A38 66%,#151A23 82%,#0D0F14 100%)}
+
+/* negative titles (difference blend) */
+.neg{color:#FFFFFF;mix-blend-mode:difference;text-shadow:none !important}
+@supports (animation-timeline: view()){ .neg{animation:negIn linear both;animation-timeline:view();animation-range:entry 0% cover 40%} }
+@keyframes negIn{from{opacity:0;transform:translateY(90px) scale(.94);letter-spacing:.14em}to{opacity:1;transform:none;letter-spacing:.025em}}
+.glowsec{position:relative;isolation:isolate}
+.glowsec>*:not(.glow){position:relative}
+.negs{color:#FFFFFF;mix-blend-mode:difference;text-shadow:none !important}
+
+/* ===== PROJECT PAGES — light behind the videos, title in negative in the rise ===== */
+.pv-sec{--pt:clamp(170px,19vw,300px);padding-top:var(--pt) !important}
+.glow-pa{--gb:
+  linear-gradient(180deg,#0A0A0B 0px,rgba(10,10,11,.85) calc(var(--pt) * .2),rgba(10,10,11,0) calc(var(--pt) * .75)),
+  linear-gradient(0deg,#0A0A0B 0px,rgba(10,10,11,.85) 110px,rgba(10,10,11,0) 440px),
+  radial-gradient(ellipse 96vw calc((var(--pt) + 34vw) * 1.25) at 50% calc(var(--pt) + 24vw),#F9F2EC 0%,#F2E1D6 8%,#E8D5CB 14%,#D3D6D8 22%,#B8C6CF 30%,#97AAB8 40%,#6C8093 52%,#435167 64%,#262F3F 77%,#141820 89%,#0A0A0B 100%)}
+/* galleries / behind the scenes — dark band with a touch of peach */
+.pg-sec{--pt:clamp(110px,12vw,180px);padding-top:var(--pt) !important}
+.glow-pb{--gb:
+  linear-gradient(180deg,#0A0A0B 0px,rgba(10,10,11,0) calc(var(--pt) * .8)),
+  radial-gradient(52vw 520px at 86% calc(var(--pt) + 40px),rgba(238,176,150,.14) 0%,rgba(238,176,150,0) 100%),
+  linear-gradient(180deg,#0A0A0B 0px,#141922 calc(var(--pt) * .55),#283141 calc(var(--pt) + 60px),#1A202B calc(var(--pt) + 520px),#0A0A0B calc(var(--pt) + 1100px))}
+/* next project — lit card like the contact card */
+a.next.next-card{padding:clamp(36px,5vw,64px) clamp(24px,4vw,56px);border-top:0;border-radius:28px;overflow:hidden;background:#08090D}
+a.next.next-card .cap{color:#C2C2C2 !important}
+a.next.next-card>svg{color:#FFFFFF;mix-blend-mode:difference}
+a.next.next-card:hover .next-t{color:#FFFFFF}
+/* category pages — light under the tiles, category name in negative */
+.glow-k{--gb:
+  linear-gradient(180deg,#0A0A0B 0px,rgba(10,10,11,.9) 110px,rgba(10,10,11,0) 300px),
+  linear-gradient(0deg,#0A0A0B 0px,rgba(10,10,11,.85) 120px,rgba(10,10,11,0) 460px),
+  radial-gradient(ellipse 100vw calc(560px + 30vw) at 50% calc(430px + 12vw),#F9F2EC 0%,#F2E1D6 8%,#E8D5CB 14%,#D3D6D8 22%,#B8C6CF 30%,#97AAB8 40%,#6C8093 52%,#435167 64%,#262F3F 77%,#141820 89%,#0A0A0B 100%)}
+.glowsec .tab{background:rgba(10,10,11,.46);border-color:rgba(255,255,255,.22);color:#EDEDED}
+.glowsec .tab:hover{background:rgba(10,10,11,.6)}
+.glowsec .tab-on,.glowsec .tab-on:hover{background:#FFFFFF;border-color:#FFFFFF;color:#0A0A0B}
+.pv-sec figcaption,.pg-sec figcaption,.pv-sec>p.cap,.pg-sec>p.cap{mix-blend-mode:difference}
+.pv-sec .bv-yt,.pg-sec .bv-yt{background:linear-gradient(120deg,rgba(10,10,11,.74),rgba(10,10,11,.52))}
+.pv-sec .bv-yt:hover,.pg-sec .bv-yt:hover{background:linear-gradient(120deg,rgba(10,10,11,.6),rgba(10,10,11,.4))}
+.tile-media img{opacity:1 !important}.tile-meta{background:none !important}.ctile-shade{display:none !important}.tile-meta,.ctile .bebas,.ctile .cap{text-shadow:0 1px 3px rgba(0,0,0,.65),0 0 18px rgba(0,0,0,.35)}.tile img[alt]:not([alt=""]){filter:drop-shadow(0 2px 10px rgba(0,0,0,.55))}
+.tile-logo,.ctile-name{text-shadow:0 2px 6px rgba(0,0,0,.55),0 0 28px rgba(0,0,0,.35)}h1 img,.tile-logo img{filter:drop-shadow(0 3px 10px rgba(0,0,0,.6)) drop-shadow(0 0 24px rgba(0,0,0,.3))}.tile-logo img[src*="fa28621b"]{filter:drop-shadow(0 2px 4px rgba(0,0,0,.9)) drop-shadow(0 4px 14px rgba(0,0,0,.8)) drop-shadow(0 0 36px rgba(0,0,0,.6))!important}
+
+.nav-wrap{animation-delay:0s}
+.player{position:relative;aspect-ratio:16 / 9;border-radius:18px;overflow:hidden;background:linear-gradient(150deg,#6B7686 0%,#2C323B 50%,#0E0F11 100%)}
+.bigplay{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:0;background:#FFFFFF;color:#0A0A0B;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.bigplay:hover{transform:scale(1.1)}
+.ctrl{position:absolute;left:16px;right:16px;bottom:16px;display:flex;align-items:center;gap:16px;padding:10px 16px;border-radius:999px;background:rgba(10,10,11,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.ctrl button{width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ctrl button:hover{background:rgba(255,255,255,.12)}
+.track{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden;position:relative}
+.prog{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--acc)}
+.prog-on{animation:prog 40s linear forwards}
+@keyframes prog{to{width:100%}}
+.bts{columns:3 260px;column-gap:14px}
+.bts-i{position:relative;break-inside:avoid;margin-bottom:14px;border-radius:14px;overflow:hidden;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.bts-i:hover{transform:scale(.98)}
+.reels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.reel{margin:0;display:flex;flex-direction:column;gap:12px}
+.reel-box{position:relative;aspect-ratio:9 / 16;border-radius:16px;overflow:hidden;background:#141414}
+.reel-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.reel-soon{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:linear-gradient(160deg,#3A414C 0%,#15171B 70%)}
+.gal3{columns:3 280px;column-gap:14px}
+@media (max-width:900px){ .reels{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.evids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.evid{margin:0;display:flex;flex-direction:column;gap:12px}
+.evid-main{grid-column:1 / -1}
+.evid-box{position:relative;aspect-ratio:16 / 9;border-radius:16px;overflow:hidden;background:#141414}
+.evid-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.evid-box img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45;filter:blur(2px)}
+.evid-soon{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:rgba(10,10,11,.35)}
+@media (max-width:760px){ .evids{grid-template-columns:1fr} }
+.shortcut{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:28px clamp(20px,3vw,40px);border-radius:18px;background:linear-gradient(120deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.14);color:#EDEDED;text-decoration:none;transition:background .4s,border-color .4s}
+.shortcut:hover{background:linear-gradient(120deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border-color:var(--acc)}
+.shortcut svg{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.shortcut:hover svg{transform:translateX(10px)}
+.bts3{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:14px;align-items:stretch}
+.bts3 .bts-i img{width:100%;height:100%;object-fit:cover;display:block}
+@media (max-width:860px){ .bts3{grid-template-columns:1fr 1fr} .bts3 .bts-i:first-child{grid-column:1 / -1} }
+.next{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:48px 0;border-top:1px solid rgba(255,255,255,.12)}
+.next-t{transition:transform .6s cubic-bezier(.2,.8,.2,1),color .3s}
+.next:hover .next-t{transform:translateX(20px);color:var(--acc)}
+</style>
+</helmet>
+
+<div id="top" style="--acc: {{accent}}; --d: 0s; position: relative; background: #0A0A0B; color: #EDEDED; font-family: 'DM Sans', system-ui, sans-serif; overflow-x: clip">
+
+<div class="nav-wrap"><header class="nav {{navCls}}">
+  <span class="nav-blur" aria-hidden="true"><span class="nb0"></span><span class="nb1"></span><span class="nb2"></span><span class="nb3"></span></span>
+  <a href="Categorie-NL.dc.html#sports" class="navl nav-item" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Alle projecten</a>
+  <a href="V3-NL.dc.html" class="bebas" style="font-size: 30px; letter-spacing: .04em; color: #FFFFFF; mix-blend-mode: difference">CHRLS</a>
+  <div class="nav-item" style="display: flex; align-items: center; gap: 12px">
+    <div class="hide-sm" style="display: flex" aria-label="Langue / Language / Taal"><a href="Projet-CSB-FR.dc.html" class="lang" hreflang="fr">FR</a><a href="Projet-CSB-EN.dc.html" class="lang" hreflang="en">EN</a><a href="Projet-CSB-NL.dc.html" class="lang lang-on" hreflang="nl" aria-current="page">NL</a></div>
+    <a href="V3-NL.dc.html#contact" class="pill">Contact</a>
+  </div>
+</header></div>
+
+
+<section style="padding: 150px clamp(20px,4vw,56px) 48px">
+  <div class="cap bt" style="color: var(--acc); margin-bottom: 18px; animation-delay: .1s">Sport</div>
+  <h1 class="bebas bt" style="margin: 0; font-size: clamp(64px, 9vw, 150px); line-height: .85; animation-delay: .2s">Centre Sportif du Bertransart</h1>
+  <p class="bt" style="margin: 36px 0 0; max-width: 980px; font-size: clamp(22px, 2.2vw, 32px); line-height: 1.35; font-weight: 500; animation-delay: .4s">Een video voor het Centre Sportif du Bertransart, om de infrastructuur en de energie van iedereen die er sport in de kijker te zetten. De video is binnenkort te zien.</p>
+</section>
+
+<section aria-labelledby="vid-title" class="pv-sec glowsec" style="padding: 0 clamp(20px,4vw,56px) 120px">
+  <div class="glow glow-pa" aria-hidden="true"></div>
+  <h2 id="vid-title" class="bebas neg" style="margin: 0 0 32px; font-size: clamp(52px, 7vw, 112px); line-height: .92">De video</h2>
+  <div class="evids"><figure class="evid evid-main rv"><div class="evid-box"><div class="evid-soon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><span class="cap" style="color: #EDEDED">Video binnenkort online</span></div></div></figure></div>
+</section>
+
+<section style="padding: 0 clamp(20px,4vw,56px) 80px">
+  <a href="Projet-RGCH-NL.dc.html" class="next glowsec next-card"><span class="glow glow-c" aria-hidden="true"></span>
+    <span><span class="cap" style="color: #959595; display: block; margin-bottom: 10px">Volgend project</span><span class="next-t bebas negs" style="display: block; font-size: clamp(52px, 8vw, 130px); line-height: .9">R.G.C.H.</span></span>
+    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+  </a>
+</section>
+
+<footer style="padding: 0 clamp(20px,4vw,56px) 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 13px; color: #959595">
+  <span>© 2026 CHRLS Production — Dario Charles · btw BE 1029.015.689 · Rue des Huit Heures 8, 6032 Mont-sur-Marchienne, België · <a href="Legal-NL.dc.html" class="lnk legal-lnk" style="color: #959595">Wettelijke vermeldingen &amp; privacy</a></span>
+    <a href="#top" class="lnk" style="color: #EDEDED">Terug naar boven ↑</a>
+</footer>
+
+<div class="pull-mark" aria-hidden="true"><span class="bebas">CHRLS<span style="color: var(--acc)">.</span></span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FF4D1A","options":["#FF4D1A","#E8FF3A","#EDEDED","#3AA0FF"]},"$preview":{"width":1440,"height":2900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { playing: false, navHidden: false };
+  }
+  componentDidMount() {
+    this._lastY = window.scrollY || 0;
+    this._onScroll = () => {
+      const y = window.scrollY || 0;
+      const dy = y - this._lastY;
+      if (Math.abs(dy) < 6) return;
+      const hide = dy > 0 && y > 160;
+      if (hide !== !!this.state.navHidden) this.setState({ navHidden: hide });
+      this._lastY = y;
+    };
+    window.addEventListener('scroll', this._onScroll, { passive: true });
+    this._onLinkClick = (e) => {
+      try {
+        const a = e.target && e.target.closest ? e.target.closest('a[href*=".dc.html"]') : null;
+        if (!a) return;
+        const parts = (a.getAttribute('href') || '').split('#');
+        const file = (parts[0] || '').split('/').pop();
+        const id = (parts[1] || '').trim();
+        if (file.indexOf('Categorie-') === 0) {
+          if (id) localStorage.setItem('chrls_cat', JSON.stringify({ id: id, t: Date.now() }));
+          return;
+        }
+        localStorage.setItem('chrls_goto', JSON.stringify({ f: file, id: id, t: Date.now() }));
+      } catch (err) {}
+    };
+    document.addEventListener('click', this._onLinkClick, true);
+    if (this._kickVideo) setTimeout(() => this._kickVideo(), 0);
+    if (this._onMountExtra) setTimeout(() => this._onMountExtra(), 0);
+    if (this._eggs) setTimeout(() => { try { this._eggs(); } catch (err) {} }, 0);
+    this._pullSetup();
+  }
+  _pullSetup() {
+    try {
+      const W = window, D = document, root = D.documentElement;
+      const mark = D.querySelector('.pull-mark');
+      if (!mark || (W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      // K: spring rate of the browser's own bounce (measured on Chrome/Opera for Mac): let go and it eases back in about 0.4 s
+      const K = 12.5, IDLE = 50;
+      let pull = 0, raw = 0, raf = 0, idle = 0, mode = '';
+      let prevDy = 0, prevT = 0, falls = 0, rises = 0, glide = false, lock = false, lastWheel = 0, touch = null;
+      let lastY = W.scrollY || 0, lastT = performance.now(), wasEnd = false;
+      const M = () => (mark.offsetHeight || 160) * 1.2;
+      const S = () => M() * 0.9;
+      const atEnd = () => root.scrollHeight > W.innerHeight + 2 && W.innerHeight + (W.scrollY || 0) >= root.scrollHeight - 2;
+      const set = (v) => { pull = v; root.style.setProperty('--pull', Math.max(0, v).toFixed(2) + 'px'); };
+      // the further you pull, the harder it gets (never more than the CHRLS band)
+      const eased = (r) => M() * (1 - Math.exp(-Math.max(0, r) / S()));
+      const rawOf = (p) => (p <= 0 ? 0 : -S() * Math.log(1 - Math.min(p, M() * 0.999) / M()));
+      const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; clearTimeout(idle); idle = 0; };
+      const done = () => { stop(); set(0); raw = 0; mode = ''; root.classList.remove('pulling'); };
+      const drag = (r) => {
+        stop(); raw = Math.max(0, r);
+        if (raw <= 0) { done(); return; }
+        mode = 'drag'; root.classList.add('pulling'); set(eased(raw));
+      };
+      // plays a settling curve f(t) (t in seconds) until the page is back in place
+      const run = (m, f) => {
+        stop(); mode = m; root.classList.add('pulling');
+        const t0 = performance.now();
+        const step = (now) => {
+          const t = Math.max(0, now - t0) / 1000, v = f(t);
+          if (t > 0.05 && v < 0.5) { raf = 0; done(); return; }
+          set(v); raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+      };
+      // let go: the page eases back like the browser's own bounce (moves at once, no snap, no stop)
+      const release = () => {
+        if (mode !== 'drag') return;
+        const p0 = pull;
+        if (p0 <= 0.5) { done(); return; }
+        run('back', (t) => p0 * (1 + K * t) * Math.exp(-K * t));
+      };
+      // a glide or a fling that lands on the bottom: the small bounce browsers do
+      const bump = (v0) => { const a = 0.31 * Math.min(2400, v0); run('bump', (t) => a * t * Math.exp(-K * t)); };
+      this._pullWheel = (e) => {
+        if (e.ctrlKey || !e.deltaY) return;
+        const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? W.innerHeight : 1);
+        const now = performance.now(), gap = now - prevT, ad = Math.abs(dy), pd = Math.abs(prevDy);
+        // Reading the stream. After the fingers lift, a trackpad keeps sending a glide: steady steps that only shrink.
+        // Once spotted, the rest of that glide is ignored, so it can never lift the page again.
+        // A pause, a change of direction or a finger pushing again (steps growing) starts afresh.
+        if (gap > 110 || Math.sign(dy) !== Math.sign(prevDy)) { falls = rises = 0; glide = lock = false; }
+        else {
+          const up = ad > pd + 0.5;
+          if (ad < pd - 0.01 && gap < 50) falls++; else if (up) falls = 0;
+          rises = up ? rises + 1 : 0;
+          if (falls >= 2) glide = true;
+          // a glide never grows: two bigger steps in a row, or one modest one (not a doubled step), is a finger again
+          if (rises >= 2 || (up && pd >= 1 && ad < pd * 1.8)) { glide = lock = false; falls = 0; }
+        }
+        prevDy = dy; prevT = now; lastWheel = now;
+        if (dy > 0) {
+          if (mode === '' && !atEnd()) return;
+          e.preventDefault();
+          if (lock) return;
+          if (glide) {
+            if (mode === 'drag') release();
+            else if (mode === '') bump(ad / Math.max(8, gap) * 1000);
+            lock = true;
+            return;
+          }
+          // fingers on the pad: pull (this also catches the page while it settles)
+          drag((mode === 'drag' ? raw : rawOf(pull)) + dy);
+          idle = setTimeout(release, IDLE);
+        } else if (pull > 0) {
+          // scrolling back up lowers the page back into place first, then the page scrolls as usual
+          e.preventDefault();
+          drag((mode === 'drag' ? raw : rawOf(pull)) + dy * 1.5);
+          if (mode === 'drag') idle = setTimeout(release, IDLE);
+        }
+      };
+      this._pullTS = (e) => {
+        touch = null;
+        if (!e.touches || e.touches.length !== 1) return;
+        const y0 = e.touches[0].clientY;
+        touch = { last: y0, base: null, free: false };
+        if ((mode === 'back' || mode === 'bump') && pull > 0) { const r = rawOf(pull); drag(r); touch.base = y0 + r; }
+      };
+      this._pullTM = (e) => {
+        if (!touch || touch.free || !e.touches || e.touches.length !== 1) return;
+        const y = e.touches[0].clientY, prev = touch.last;
+        touch.last = y;
+        if (touch.base === null) {
+          if (y >= prev || !atEnd()) return;
+          touch.base = prev;
+        }
+        const r = touch.base - y;
+        if (r <= 0) { if (pull > 0) done(); touch.base = null; return; }
+        if (e.cancelable) e.preventDefault();
+        else if (r < raw) { touch.free = true; release(); return; }
+        drag(r);
+      };
+      this._pullTE = () => { if (mode === 'drag') release(); touch = null; };
+      this._pullScroll = () => {
+        const now = performance.now(), y = W.scrollY || 0;
+        const speed = (y - lastY) / Math.max(1, now - lastT) * 1000; lastY = y; lastT = now;
+        const end = atEnd();
+        root.classList.toggle('pull-end', end);
+        // a fling or a jump that lands on the bottom (finger, keyboard): the small bounce
+        if (end && !wasEnd && !touch && now - lastWheel > 150 && speed > 900 && mode === '') bump(speed * 0.6);
+        wasEnd = end;
+      };
+      W.addEventListener('scroll', this._pullScroll, { passive: true });
+      W.addEventListener('wheel', this._pullWheel, { passive: false });
+      W.addEventListener('touchstart', this._pullTS, { passive: true });
+      W.addEventListener('touchmove', this._pullTM, { passive: false });
+      W.addEventListener('touchend', this._pullTE, { passive: true });
+      W.addEventListener('touchcancel', this._pullTE, { passive: true });
+      this._pullScroll();
+    } catch (err) {}
+  }
+  componentWillUnmount() {
+    window.removeEventListener('scroll', this._onScroll);
+    document.removeEventListener('click', this._onLinkClick, true);
+    if (this._catTimer) clearInterval(this._catTimer);
+    if (this._gotoTimer) clearInterval(this._gotoTimer);
+    if (this._onHashLink) window.removeEventListener('click', this._onHashLink, true);
+    if (this._pullWheel) {
+      window.removeEventListener('scroll', this._pullScroll);
+      window.removeEventListener('wheel', this._pullWheel);
+      window.removeEventListener('touchstart', this._pullTS);
+      window.removeEventListener('touchmove', this._pullTM);
+      window.removeEventListener('touchend', this._pullTE);
+      window.removeEventListener('touchcancel', this._pullTE);
+    }
+    if (this._io) this._io.disconnect();
+  }
+  _eggs() {
+    if (window.__chrlsEggs) return;
+    window.__chrlsEggs = true;
+    const D = document, W = window, H = D.documentElement;
+    const L = String('nl' || 'fr').toLowerCase();
+    const TXT = {
+      fr: { hi: 'Tu fouilles le code ? On devrait bosser ensemble.', go: 'Écris-moi via le formulaire de contact :', land: 'Échap ou clic pour atterrir', action: 'Action !', scene: 'SCÈNE 1', take: 'PRISE 1' },
+      en: { hi: 'Digging through the code? We should work together.', go: 'Get in touch through the contact form:', land: 'Esc or click to land', action: 'Action!', scene: 'SCENE 1', take: 'TAKE 1' },
+      nl: { hi: 'Aan het snuffelen in de code? Laten we samenwerken.', go: 'Schrijf me via het contactformulier:', land: 'Esc of klik om te landen', action: 'Actie!', scene: 'SCÈNE 1', take: 'OPNAME 1' }
+    };
+    const T = TXT[L] || TXT.fr;
+    const RM = !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const st = D.createElement('style');
+    st.textContent = `.egg-rec,.egg-hud{position:fixed;inset:0;z-index:2147483000;pointer-events:none;color:#FFFFFF;font:600 12px/1.25 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 3px rgba(0,0,0,.7);animation:eggIn .35s ease both}
+.egg-out{animation:eggOut .4s ease both !important}
+@keyframes eggIn{from{opacity:0}to{opacity:1}}
+@keyframes eggOut{from{opacity:1}to{opacity:0}}
+html.egg-rec-on .nav-wrap,html.egg-drone .nav-wrap{opacity:0 !important;transition:opacity .3s}
+.egg-rec{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.5) 100%)}
+.egg-k{position:absolute;width:34px;height:34px;border:2px solid rgba(255,255,255,.92)}
+.egg-k1{top:22px;left:22px;border-right:0;border-bottom:0}
+.egg-k2{top:22px;right:22px;border-left:0;border-bottom:0}
+.egg-k3{bottom:22px;left:22px;border-right:0;border-top:0}
+.egg-k4{bottom:22px;right:22px;border-left:0;border-top:0}
+.egg-tl,.egg-tr,.egg-bl,.egg-br,.egg-tm,.egg-bm{position:absolute}
+.egg-tl{top:31px;left:70px;display:flex;align-items:center;gap:9px;font-weight:700}
+.egg-tr{top:31px;right:70px}
+.egg-bl{bottom:31px;left:70px}
+.egg-br{bottom:29px;right:70px;font-size:16px;font-weight:700}
+.egg-tm{top:31px;left:50%;transform:translateX(-50%)}
+.egg-bm{bottom:31px;left:50%;transform:translateX(-50%);opacity:.8;font-size:11px;white-space:nowrap}
+.egg-dot{width:11px;height:11px;border-radius:50%;background:#FF2D2D;box-shadow:0 0 10px rgba(255,45,45,.85);animation:eggBlink 1s steps(1) infinite}
+@keyframes eggBlink{50%{opacity:0}}
+.egg-plus{position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);opacity:.75;background:linear-gradient(#FFFFFF,#FFFFFF) center/2px 100% no-repeat,linear-gradient(#FFFFFF,#FFFFFF) center/100% 2px no-repeat}
+.egg-hud{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%)}
+.egg-hud .egg-plus{width:64px;height:64px;opacity:.55}
+.egg-hud::before{content:"";position:absolute;left:50%;top:50%;width:220px;height:1px;background:rgba(255,255,255,.4);transform:translate(-50%,-50%)}
+.egg-ml,.egg-mr{position:absolute;top:50%;transform:translateY(-50%);font-size:12px;opacity:.95}
+.egg-ml{left:70px}
+.egg-mr{right:70px;text-align:right}
+.egg-ml b,.egg-mr b{display:block;font-size:26px;line-height:1.1;letter-spacing:.02em}
+html.egg-drone,html.egg-drone body{background:#04060A}
+html.egg-drone body{background-image:linear-gradient(rgba(140,170,205,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(140,170,205,.08) 1px,transparent 1px);background-size:56px 56px}
+html.egg-drone #top{transform-origin:50% var(--egg-oy,50vh);transition:transform 2.6s cubic-bezier(.45,0,.2,1),filter 2.6s ease;will-change:transform}
+html.egg-drone-up #top{transform:perspective(1600px) rotateX(26deg) scale(.4);filter:saturate(.85) brightness(.92)}
+.egg-dw{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:default}
+.egg-arming{animation:eggHover .32s ease-in-out infinite alternate}
+@keyframes eggHover{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+.egg-clap{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;pointer-events:none;background:rgba(10,10,11,.4);animation:eggIn .2s ease both}
+.egg-clap-svg{width:min(300px,62vw);height:auto;animation:eggPop .32s cubic-bezier(.2,1.4,.4,1) both;filter:drop-shadow(0 24px 40px rgba(0,0,0,.6))}
+.egg-stick{transform-box:fill-box;transform-origin:0% 100%;animation:eggSnap .55s cubic-bezier(.7,0,.95,.5) both}
+@keyframes eggSnap{0%,62%{transform:rotate(-24deg)}100%{transform:rotate(0)}}
+@keyframes eggPop{from{transform:scale(.6) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+.egg-clap-t{font-family:'Bebas Neue',Impact,sans-serif;font-size:clamp(44px,8vw,88px);letter-spacing:.04em;color:#FFFFFF;line-height:1;animation:eggIn .2s .42s ease both}
+.egg-rm .egg-stick,.egg-rm .egg-clap-svg{animation:none}
+.egg-cut{position:fixed;inset:0;z-index:2147483001;background:#000000;pointer-events:none;animation:eggCut .62s ease both}
+@keyframes eggCut{0%{opacity:0}10%{opacity:1}45%{opacity:1}100%{opacity:0}}
+@media (max-width:600px){
+  .egg-k{width:24px;height:24px}
+  .egg-k1{top:14px;left:14px}.egg-k2{top:14px;right:14px}.egg-k3{bottom:14px;left:14px}.egg-k4{bottom:14px;right:14px}
+  .egg-tl{top:19px;left:46px}.egg-tr{top:19px;right:46px}.egg-bl{bottom:19px;left:46px}.egg-br{bottom:17px;right:46px;font-size:13px}
+  .egg-tm{top:44px}.egg-bm{bottom:44px}
+  .egg-ml{left:22px}.egg-mr{right:22px}
+  .egg-ml b,.egg-mr b{font-size:20px}
+  .egg-rec,.egg-hud{font-size:10px}
+}`;
+    D.head.appendChild(st);
+    const mk = (cls, html) => { const el = D.createElement('div'); el.className = cls; el.setAttribute('aria-hidden', 'true'); if (html) el.innerHTML = html; D.body.appendChild(el); return el; };
+    const drop = (el) => { if (!el) return; el.classList.add('egg-out'); setTimeout(() => el.remove(), 420); };
+    const busy = (e) => { const t = e.target; return !!(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))); };
+    const pad = (n) => String(n).padStart(2, '0');
+    const tc = (ms) => { const f = Math.floor(ms / 40); return pad(Math.floor(f / 90000) % 24) + ':' + pad(Math.floor(f / 1500) % 60) + ':' + pad(Math.floor(f / 25) % 60) + ':' + pad(f % 25); };
+    const corners = '<i class="egg-k egg-k1"></i><i class="egg-k egg-k2"></i><i class="egg-k egg-k3"></i><i class="egg-k egg-k4"></i><div class="egg-plus"></div>';
+
+    /* 1. a word for the curious ones, in the browser console */
+    try {
+      const art = [
+        '  ____ _   _ ____  _     ____  ',
+        ' / ___| | | |  _ \\| |   / ___| ',
+        '| |   | |_| | |_) | |   \\___ \\ ',
+        '| |___|  _  |  _ <| |___ ___) |',
+        ' \\____|_| |_|_| \\_\\_____|____/ '
+      ].join('\n');
+      console.log('%c' + art + '\n%c   P R O D U C T I O N', 'color:#FF4D1A;font:bold 12px/1.15 monospace', 'color:#EDEDED;font:bold 11px monospace');
+      console.log('%c' + T.hi, 'font:600 14px system-ui,sans-serif;color:#EDEDED;background:#0A0A0B;padding:8px 12px;border-radius:8px');
+      console.log(T.go + ' https://chrlsproduction.com/#contact');
+    } catch (e) {}
+
+    /* 2. REC mode: 5 quick clicks on the big CHRLS logo of the home page */
+    let rec = null;
+    const recOff = () => { if (!rec) return; clearTimeout(rec.to); cancelAnimationFrame(rec.raf); drop(rec.el); H.classList.remove('egg-rec-on'); rec = null; };
+    const recOn = () => {
+      if (rec) { recOff(); return; }
+      const el = mk('egg-rec', corners + '<div class="egg-tl"><span class="egg-dot"></span>REC</div><div class="egg-tr">4K · 25P · ISO 800 · 1/50</div><div class="egg-bl">BAT 74%</div><div class="egg-br">00:00:00:00</div>');
+      const tcEl = el.querySelector('.egg-br'), t0 = performance.now();
+      rec = { el: el, raf: 0, to: setTimeout(recOff, 20000) };
+      H.classList.add('egg-rec-on');
+      const tick = () => { if (!rec || rec.el !== el) return; tcEl.textContent = tc(performance.now() - t0); rec.raf = requestAnimationFrame(tick); };
+      tick();
+    };
+    let taps = 0, lastTap = 0;
+    D.addEventListener('click', (e) => {
+      const t = e.target;
+      if (!t || !t.closest) return;
+      let hit = t.closest('.logo-c');
+      if (!hit) {
+        const lg = D.querySelector('.logo-c');
+        if (lg) { const r = lg.getBoundingClientRect(); hit = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom ? lg : null; }
+        if (hit && t.closest('a,button,input,select,textarea,label')) hit = null;
+      }
+      if (!hit) return;
+      const now = Date.now();
+      taps = now - lastTap < 700 ? taps + 1 : 1;
+      lastTap = now;
+      if (taps >= 5) { taps = 0; recOn(); }
+    });
+
+    /* 3. "Action!": type the word action anywhere (not in the form) */
+    let ac = null;
+    const clack = () => {
+      try {
+        const AC = W.AudioContext || W.webkitAudioContext;
+        if (!AC) return;
+        ac = ac || new AC();
+        if (ac.state === 'suspended') ac.resume();
+        const n = Math.floor(ac.sampleRate * 0.09), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+        for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 7);
+        const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+        s.buffer = b; f.type = 'highpass'; f.frequency.value = 900; g.gain.value = 0.35;
+        s.connect(f); f.connect(g); g.connect(ac.destination); s.start();
+      } catch (e) {}
+    };
+    const clap = () => {
+      if (D.querySelector('.egg-clap')) return;
+      const el = mk('egg-clap' + (RM ? ' egg-rm' : ''), `<svg class="egg-clap-svg" viewBox="0 0 300 250" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="eggc1"><rect x="12" y="18" width="276" height="40" rx="4"/></clipPath><clipPath id="eggc2"><rect x="12" y="62" width="276" height="40" rx="4"/></clipPath></defs><rect x="12" y="62" width="276" height="40" rx="4" fill="#141518"/><g clip-path="url(#eggc2)" fill="#F2F2F2"><polygon points="-40,62 -18,62 -2,102 -24,102"/><polygon points="4,62 26,62 42,102 20,102"/><polygon points="48,62 70,62 86,102 64,102"/><polygon points="92,62 114,62 130,102 108,102"/><polygon points="136,62 158,62 174,102 152,102"/><polygon points="180,62 202,62 218,102 196,102"/><polygon points="224,62 246,62 262,102 240,102"/><polygon points="268,62 290,62 306,102 284,102"/></g><g class="egg-stick"><rect x="12" y="18" width="276" height="40" rx="4" fill="#141518"/><g clip-path="url(#eggc1)" fill="#F2F2F2"><polygon points="-10,18 12,18 -4,58 -26,58"/><polygon points="34,18 56,18 40,58 18,58"/><polygon points="78,18 100,18 84,58 62,58"/><polygon points="122,18 144,18 128,58 106,58"/><polygon points="166,18 188,18 172,58 150,58"/><polygon points="210,18 232,18 216,58 194,58"/><polygon points="254,18 276,18 260,58 238,58"/><polygon points="298,18 320,18 304,58 282,58"/></g></g><rect x="12" y="104" width="276" height="130" rx="8" fill="#0E0F12" stroke="#F2F2F2" stroke-width="3"/><text x="28" y="142" fill="#F2F2F2" font-family="Bebas Neue, Impact, sans-serif" font-size="30" letter-spacing="2">CHRLS PRODUCTION</text><line x1="24" y1="156" x2="276" y2="156" stroke="#F2F2F2" stroke-opacity=".45" stroke-width="2"/><text x="28" y="192" fill="#F2F2F2" font-family="Bebas Neue, Impact, sans-serif" font-size="24" letter-spacing="1.5">${T.scene}</text><text x="160" y="192" fill="#F2F2F2" font-family="Bebas Neue, Impact, sans-serif" font-size="24" letter-spacing="1.5">${T.take}</text><text x="28" y="222" fill="#F2F2F2" fill-opacity=".7" font-family="ui-monospace, Menlo, monospace" font-size="13">CAM A · 25P</text></svg>` + '<div class="egg-clap-t">' + T.action + '</div>');
+      if (RM) { setTimeout(() => drop(el), 1300); return; }
+      setTimeout(clack, 520);
+      setTimeout(() => { const f = mk('egg-cut'); setTimeout(() => el.remove(), 120); setTimeout(() => f.remove(), 700); }, 600);
+    };
+
+    /* 4. drone mode: Konami code, or a 3-second press on the word "drone" (About) */
+    let dr = null, swallow = 0;
+    const land = () => {
+      if (!dr || dr.landing) return;
+      dr.landing = performance.now(); dr.altL = dr.alt || 0;
+      clearTimeout(dr.to);
+      H.classList.remove('egg-drone-up');
+      const d = dr;
+      setTimeout(() => { H.classList.remove('egg-drone'); H.style.removeProperty('--egg-oy'); cancelAnimationFrame(d.raf); drop(d.el); if (dr === d) dr = null; }, RM ? 200 : 2700);
+    };
+    const drone = () => {
+      if (dr) { land(); return; }
+      recOff();
+      const el = mk('egg-hud', corners + '<div class="egg-tl"><span class="egg-dot"></span>REC <span class="egg-tcd">00:00:00:00</span></div><div class="egg-tm">GPS ●●●●● 18</div><div class="egg-tr">4K · 25P</div><div class="egg-ml">ALT<b class="egg-alt">0 m</b></div><div class="egg-mr">VIT<b class="egg-spd">0.0 m/s</b></div><div class="egg-bl">BAT 74%</div><div class="egg-bm">' + T.land + '</div>');
+      const altEl = el.querySelector('.egg-alt'), spdEl = el.querySelector('.egg-spd'), tcEl = el.querySelector('.egg-tcd');
+      const t0 = performance.now();
+      dr = { el: el, t0: t0, raf: 0, alt: 0, landing: 0, altL: 0, to: setTimeout(land, 8000) };
+      if (!RM) {
+        H.style.setProperty('--egg-oy', (W.scrollY + W.innerHeight / 2) + 'px');
+        H.classList.add('egg-drone');
+        requestAnimationFrame(() => requestAnimationFrame(() => H.classList.add('egg-drone-up')));
+      }
+      const d = dr;
+      const tick = () => {
+        const now = performance.now();
+        let alt, spd;
+        if (d.landing) { const p = Math.min(1, (now - d.landing) / 2400); alt = d.altL * (1 - p * p * (3 - 2 * p)); spd = -6 * Math.sin(Math.PI * p); }
+        else { const p = Math.min(1, (now - t0) / 3200); alt = 120 * (1 - Math.pow(1 - p, 3)); spd = p < 1 ? 9 * Math.sin(Math.PI * p) + 1 : 0.6 + 0.3 * Math.sin(now / 500); }
+        d.alt = alt;
+        altEl.textContent = Math.round(alt) + ' m';
+        spdEl.textContent = spd.toFixed(1) + ' m/s';
+        tcEl.textContent = tc(now - t0);
+        d.raf = requestAnimationFrame(tick);
+      };
+      tick();
+    };
+    D.addEventListener('click', (e) => {
+      if (swallow && Date.now() < swallow) { swallow = 0; e.preventDefault(); e.stopPropagation(); return; }
+      if (dr && !dr.landing && performance.now() - dr.t0 > 700) { e.preventDefault(); e.stopPropagation(); land(); }
+    }, true);
+    let lp = null;
+    const lpStop = () => { if (!lp) return; clearTimeout(lp.t1); clearTimeout(lp.t2); if (lp.el) lp.el.classList.remove('egg-arming'); lp = null; };
+    D.addEventListener('pointerdown', (e) => {
+      const t = e.target && e.target.closest ? e.target.closest('.egg-dw') : null;
+      if (!t || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      lpStop();
+      lp = { x: e.clientX, y: e.clientY, el: t };
+      lp.t1 = setTimeout(() => { if (lp && !RM) lp.el.classList.add('egg-arming'); }, 1000);
+      lp.t2 = setTimeout(() => { lpStop(); swallow = Date.now() + 15000; drone(); }, 3000);
+    }, { passive: true });
+    D.addEventListener('pointerup', lpStop, { passive: true });
+    D.addEventListener('pointercancel', lpStop, { passive: true });
+    D.addEventListener('pointermove', (e) => { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 12) lpStop(); }, { passive: true });
+    D.addEventListener('contextmenu', (e) => { if (e.target && e.target.closest && e.target.closest('.egg-dw')) e.preventDefault(); });
+
+    /* keyboard: Esc, Konami, "action" */
+    const KON = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
+    let ki = 0, buf = '';
+    D.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { recOff(); land(); return; }
+      if (busy(e) || e.metaKey || e.ctrlKey || e.altKey) return;
+      const k = String(e.key || '').toLowerCase();
+      ki = k === KON[ki] ? ki + 1 : (k === KON[0] ? 1 : 0);
+      if (ki === KON.length) { ki = 0; drone(); }
+      if (k.length === 1) { buf = (buf + k).slice(-6); if (buf === 'action') { buf = ''; clap(); } }
+    });
+
+  }
+
+  renderVals() {
+    const playing = !!(this.state && this.state.playing);
+    return {
+      accent: this.props.accent ?? '#FF4D1A',
+      playing: playing,
+      notPlaying: !playing,
+      progCls: playing ? 'prog-on' : '',
+      toggle: () => this.setState({ playing: !playing }),
+      navCls: this.state.navHidden ? 'nav-hide' : ''
+    };
+  }
+}
+</script>
+</body>
+</html>

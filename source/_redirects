@@ -1,0 +1,13 @@
+# Other addresses of the site go to chrlsproduction.com
+https://www.chrlsproduction.com/*  https://chrlsproduction.com/:splat  301!
+https://chrlsproduction.be/*       https://chrlsproduction.com/:splat  301!
+https://www.chrlsproduction.be/*   https://chrlsproduction.com/:splat  301!
+
+# The home address opens in the visitor's language (a language picked on the site is remembered: nf_lang cookie)
+/  /fr/  302  Language=fr,fr-be,fr-fr,fr-lu,fr-ch,fr-ca
+/  /nl/  302  Language=nl,nl-be,nl-nl
+/  /en/  302
+
+# Pages that do not exist, in the right language
+/en/*  /en/404.html  404
+/nl/*  /nl/404.html  404

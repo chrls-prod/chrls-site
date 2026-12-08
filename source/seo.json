@@ -1,0 +1,566 @@
+{
+ "home": {
+  "fr": {
+   "title": "Vidéaste & pilote de drone dans le Hainaut — CHRLS Production",
+   "desc": "Aftermovies, vidéos d’entreprise, captations multicaméra et images de drone : CHRLS Production filme vos projets dans le Hainaut et partout en Belgique.",
+   "h1": "CHRLS Production, vidéaste et pilote de drone en Belgique, dans le Hainaut",
+   "zone": "Basé dans le Hainaut (Charleroi, Mons), je me déplace partout en Belgique."
+  },
+  "en": {
+   "title": "Videographer & drone pilot in Hainaut, Belgium — CHRLS Production",
+   "desc": "Aftermovies, corporate videos, multi-camera recordings and drone footage: CHRLS Production films your projects in Hainaut and all over Belgium.",
+   "h1": "CHRLS Production, videographer and drone pilot in Hainaut, Belgium",
+   "zone": "Based in Hainaut (Charleroi, Mons), I work all over Belgium."
+  },
+  "nl": {
+   "title": "Videograaf & dronepiloot in Henegouwen — CHRLS Production",
+   "desc": "Aftermovies, bedrijfsvideo’s, multicamera-opnames en dronebeelden: CHRLS Production filmt uw projecten in Henegouwen en in heel België.",
+   "h1": "CHRLS Production, videograaf en dronepiloot in Henegouwen, België",
+   "zone": "Vanuit Henegouwen (Charleroi, Bergen) werk ik in heel België."
+  }
+ },
+ "projects": {
+  "fr": {
+   "title": "Projets vidéo, drone & photo — CHRLS Production",
+   "desc": "Festivals, multicaméra, sport, sports mécaniques, immobilier, gastronomie, entreprises : les projets vidéo et drone de CHRLS Production en Belgique."
+  },
+  "en": {
+   "title": "Video, drone & photo projects — CHRLS Production",
+   "desc": "Festivals, multi-camera, sport, motorsport, real estate, food and corporate: the video and drone projects of CHRLS Production in Belgium."
+  },
+  "nl": {
+   "title": "Video-, drone- & fotoprojecten — CHRLS Production",
+   "desc": "Festivals, multicamera, sport, motorsport, vastgoed, horeca en bedrijven: de video- en droneprojecten van CHRLS Production in België."
+  }
+ },
+ "legal": {
+  "fr": {
+   "title": "Mentions légales & confidentialité — CHRLS Production",
+   "desc": "Mentions légales, données personnelles et cookies du site CHRLS Production."
+  },
+  "en": {
+   "title": "Legal notice & privacy — CHRLS Production",
+   "desc": "Legal notice, personal data and cookies of the CHRLS Production website."
+  },
+  "nl": {
+   "title": "Wettelijke vermeldingen & privacy — CHRLS Production",
+   "desc": "Wettelijke vermeldingen, persoonsgegevens en cookies van de website van CHRLS Production."
+  }
+ },
+ "404": {
+  "fr": {
+   "title": "Page introuvable — CHRLS Production",
+   "desc": "Cette page a été coupée au montage."
+  },
+  "en": {
+   "title": "Page not found — CHRLS Production",
+   "desc": "This page ended up on the cutting room floor."
+  },
+  "nl": {
+   "title": "Pagina niet gevonden — CHRLS Production",
+   "desc": "Deze pagina is weggeknipt bij de montage."
+  }
+ },
+ "project": {
+  "RQ": {
+   "fr": {
+    "title": "Ronquières Festival — vidéo de festival | CHRLS Production",
+    "desc": "Deux éditions de Ronquières Festival à mon actif, et toujours la même envie d'y retourner.",
+    "cat": "music",
+    "name": "Ronquières Festival"
+   },
+   "en": {
+    "title": "Ronquières Festival — festival video | CHRLS Production",
+    "desc": "Two editions of Ronquières Festival under my belt, and I still can't wait to go back. A CHRLS Production film, videographer and drone pilot in Hainaut, Belgium.",
+    "cat": "music",
+    "name": "Ronquières Festival"
+   },
+   "nl": {
+    "title": "Ronquières Festival — festivalvideo | CHRLS Production",
+    "desc": "Al twee edities van Ronquières Festival achter de rug, en ik wil er nog altijd naar terug.",
+    "cat": "music",
+    "name": "Ronquières Festival"
+   }
+  },
+  "EN": {
+   "fr": {
+    "title": "Energy — vidéo de festival | CHRLS Production",
+    "desc": "Energy, c’est là où j’allie mes passions : la musique hardstyle, la photo et la vidéo. J’ai couvert toutes les éditions du festival, sans en manquer une.",
+    "cat": "music",
+    "name": "Energy"
+   },
+   "en": {
+    "title": "Energy — festival video | CHRLS Production",
+    "desc": "Energy is where my passions meet: hardstyle music, photography and video. I’ve covered every single edition of the festival.",
+    "cat": "music",
+    "name": "Energy"
+   },
+   "nl": {
+    "title": "Energy — festivalvideo | CHRLS Production",
+    "desc": "Energy is waar mijn passies samenkomen: hardstylemuziek, fotografie en video. Een productie van CHRLS Production, videograaf en dronepiloot in Henegouwen.",
+    "cat": "music",
+    "name": "Energy"
+   }
+  },
+  "SSS": {
+   "fr": {
+    "title": "Scène sur Sambre — vidéo de festival | CHRLS Production",
+    "desc": "Mon tout premier festival en solo. Encore étudiant, j'ai couvert Scène sur Sambre seul, au sol comme dans les airs.",
+    "cat": "music",
+    "name": "Scène sur Sambre"
+   },
+   "en": {
+    "title": "Scène sur Sambre — festival video | CHRLS Production",
+    "desc": "My very first festival as a solo shooter. While still a student, I covered Scène sur Sambre on my own, from the ground and from the air.",
+    "cat": "music",
+    "name": "Scène sur Sambre"
+   },
+   "nl": {
+    "title": "Scène sur Sambre — festivalvideo | CHRLS Production",
+    "desc": "Mijn allereerste festival in m’n eentje. Ik was nog student en versloeg Scène sur Sambre zonder hulp, op de grond en vanuit de lucht.",
+    "cat": "music",
+    "name": "Scène sur Sambre"
+   }
+  },
+  "MC-STV": {
+   "fr": {
+    "title": "STV — captation multicaméra | CHRLS Production",
+    "desc": "Un set de folie sur la scène Uptempo d’Energy Festival. Trois caméras pour capturer ce moment.",
+    "cat": "multicam",
+    "name": "STV"
+   },
+   "en": {
+    "title": "STV — multi-camera recording | CHRLS Production",
+    "desc": "An insane set on the Uptempo stage at Energy Festival. Three cameras to capture the moment.",
+    "cat": "multicam",
+    "name": "STV"
+   },
+   "nl": {
+    "title": "STV — multicamera-opname | CHRLS Production",
+    "desc": "Een waanzinnige set op de Uptempo-stage van Energy Festival. Drie camera’s om dat moment vast te leggen.",
+    "cat": "multicam",
+    "name": "STV"
+   }
+  },
+  "MC-KRO": {
+   "fr": {
+    "title": "Kromatiek — captation multicaméra | CHRLS Production",
+    "desc": "Trois caméras pour capturer son premier set au Club Vaag, un club mythique de la scène techno anversoise.",
+    "cat": "multicam",
+    "name": "Kromatiek"
+   },
+   "en": {
+    "title": "Kromatiek — multi-camera recording | CHRLS Production",
+    "desc": "Three cameras to capture his first set at Club Vaag, a legendary club on the Antwerp techno scene.",
+    "cat": "multicam",
+    "name": "Kromatiek"
+   },
+   "nl": {
+    "title": "Kromatiek — multicamera-opname | CHRLS Production",
+    "desc": "Drie camera’s om zijn eerste set vast te leggen in Club Vaag, een legendarische club in de Antwerpse technoscene.",
+    "cat": "multicam",
+    "name": "Kromatiek"
+   }
+  },
+  "MC-PAS": {
+   "fr": {
+    "title": "PASSSHØK — captation multicaméra | CHRLS Production",
+    "desc": "Un set multicam signature pour ce DJ ukrainien : trois caméras, un drone et un set qui passe de la hardtek et de la hardtechno au gabber et au rawstyle…",
+    "cat": "multicam",
+    "name": "PASSSHØK"
+   },
+   "en": {
+    "title": "PASSSHØK — multi-camera recording | CHRLS Production",
+    "desc": "A signature multicam set for this Ukrainian DJ: three cameras, a drone and a set running from hardtek and hardtechno to gabber and rawstyle, with a touch…",
+    "cat": "multicam",
+    "name": "PASSSHØK"
+   },
+   "nl": {
+    "title": "PASSSHØK — multicamera-opname | CHRLS Production",
+    "desc": "Een kenmerkende multicamset voor deze Oekraïense dj: drie camera’s, een drone en een set van hardtek en hardtechno tot gabber en rawstyle, met een…",
+    "cat": "multicam",
+    "name": "PASSSHØK"
+   }
+  },
+  "RCF": {
+   "fr": {
+    "title": "Rugby Club Frameries — vidéo sportive | CHRLS Production",
+    "desc": "Une vidéo pour mettre en valeur le Rugby Club Frameries dans toutes ses catégories : les jeunes, les adultes et ses supporters.",
+    "cat": "sports",
+    "name": "Rugby Club Frameries"
+   },
+   "en": {
+    "title": "Rugby Club Frameries — sports video | CHRLS Production",
+    "desc": "A video showcasing Rugby Club Frameries across the whole club: the youth teams, the senior squads and the supporters.",
+    "cat": "sports",
+    "name": "Rugby Club Frameries"
+   },
+   "nl": {
+    "title": "Rugby Club Frameries — sportvideo | CHRLS Production",
+    "desc": "Een video die Rugby Club Frameries in alle categorieën in de kijker zet: de jeugd, de seniors en de supporters.",
+    "cat": "sports",
+    "name": "Rugby Club Frameries"
+   }
+  },
+  "CSB": {
+   "fr": {
+    "title": "Centre Sportif du Bertransart — vidéo sportive | CHRLS Production",
+    "desc": "Une vidéo pour le Centre Sportif du Bertransart, pour mettre en valeur ses installations et l’énergie de celles et ceux qui les font vivre.",
+    "cat": "sports",
+    "name": "Centre Sportif du Bertransart"
+   },
+   "en": {
+    "title": "Centre Sportif du Bertransart — sports video | CHRLS Production",
+    "desc": "A video for the Centre Sportif du Bertransart, showcasing its facilities and the energy of the people who bring them to life.",
+    "cat": "sports",
+    "name": "Centre Sportif du Bertransart"
+   },
+   "nl": {
+    "title": "Centre Sportif du Bertransart — sportvideo | CHRLS Production",
+    "desc": "Een video voor het Centre Sportif du Bertransart, om de infrastructuur en de energie van iedereen die er sport in de kijker te zetten.",
+    "cat": "sports",
+    "name": "Centre Sportif du Bertransart"
+   }
+  },
+  "RGCH": {
+   "fr": {
+    "title": "R.G.C.H. — vidéo sportive | CHRLS Production",
+    "desc": "Le R.G.C.H. sous ses couleurs d’automne : des fairways qui serpentent entre les pins, des greens tapissés de feuilles, et toutes les générations de…",
+    "cat": "sports",
+    "name": "R.G.C.H."
+   },
+   "en": {
+    "title": "R.G.C.H. — sports video | CHRLS Production",
+    "desc": "The R.G.C.H. in its autumn colours: fairways winding between the pines, greens scattered with leaves, and golfers of every generation, from the youngest…",
+    "cat": "sports",
+    "name": "R.G.C.H."
+   },
+   "nl": {
+    "title": "R.G.C.H. — sportvideo | CHRLS Production",
+    "desc": "De R.G.C.H. in herfstkleuren: fairways die tussen de dennen slingeren, greens bezaaid met bladeren en golfers van elke generatie, van de jongsten tot de…",
+    "cat": "sports",
+    "name": "R.G.C.H."
+   }
+  },
+  "WEC": {
+   "fr": {
+    "title": "WEC Spa 2024 — vidéo sport automobile | CHRLS Production",
+    "desc": "Le Championnat du monde d’endurance (WEC) à Spa-Francorchamps en 2024. Une réalisation CHRLS Production, vidéaste et pilote de drone dans le Hainaut.",
+    "cat": "motorsports",
+    "name": "WEC Spa 2024"
+   },
+   "en": {
+    "title": "WEC Spa 2024 — motorsport video | CHRLS Production",
+    "desc": "The FIA World Endurance Championship (WEC) at Spa-Francorchamps in 2024. A CHRLS Production film, videographer and drone pilot in Hainaut, Belgium.",
+    "cat": "motorsports",
+    "name": "WEC Spa 2024"
+   },
+   "nl": {
+    "title": "WEC Spa 2024 — motorsportvideo | CHRLS Production",
+    "desc": "Het WK Endurance (WEC) op Spa-Francorchamps in 2024. Een productie van CHRLS Production, videograaf en dronepiloot in Henegouwen.",
+    "cat": "motorsports",
+    "name": "WEC Spa 2024"
+   }
+  },
+  "12H": {
+   "fr": {
+    "title": "12h de Spa — vidéo sport automobile | CHRLS Production",
+    "desc": "Aux 12h de Spa-Francorchamps 2023, j’ai suivi Ford Performance et VDS Racing de la grille de départ jusqu’au podium.",
+    "cat": "motorsports",
+    "name": "12h de Spa"
+   },
+   "en": {
+    "title": "Spa 12 Hours — motorsport video | CHRLS Production",
+    "desc": "At the 2023 12 Hours of Spa-Francorchamps, I followed Ford Performance and VDS Racing from the starting grid all the way to the podium.",
+    "cat": "motorsports",
+    "name": "Spa 12 Hours"
+   },
+   "nl": {
+    "title": "12 Uur van Spa — motorsportvideo | CHRLS Production",
+    "desc": "Tijdens de 12 Uur van Spa-Francorchamps 2023 volgde ik Ford Performance en VDS Racing van de startgrid tot op het podium.",
+    "cat": "motorsports",
+    "name": "12 Uur van Spa"
+   }
+  },
+  "DUC": {
+   "fr": {
+    "title": "Ducati Days — vidéo sport automobile | CHRLS Production",
+    "desc": "Les Ducati Days 2024 au circuit de Mettet : une journée sur la piste avec les pilotes Ducati.",
+    "cat": "motorsports",
+    "name": "Ducati Days"
+   },
+   "en": {
+    "title": "Ducati Days — motorsport video | CHRLS Production",
+    "desc": "Ducati Days 2024 at the Mettet circuit: a day on track with Ducati riders. A CHRLS Production film, videographer and drone pilot in Hainaut, Belgium.",
+    "cat": "motorsports",
+    "name": "Ducati Days"
+   },
+   "nl": {
+    "title": "Ducati Days — motorsportvideo | CHRLS Production",
+    "desc": "De Ducati Days 2024 op het circuit van Mettet: een dag op de baan met Ducati-rijders. Een productie van CHRLS Production, videograaf en dronepiloot in Henegouwen.",
+    "cat": "motorsports",
+    "name": "Ducati Days"
+   }
+  },
+  "SBGT": {
+   "fr": {
+    "title": "SBG Concept — vidéo drone bâtiment | CHRLS Production",
+    "desc": "Une vidéo pour SBG Concept, au cœur du chantier : les machines, le geste précis et le travail de terrassement mis en valeur dans un format court et rythmé.",
+    "cat": "build",
+    "name": "SBG Concept"
+   },
+   "en": {
+    "title": "SBG Concept — construction drone video | CHRLS Production",
+    "desc": "A video for SBG Concept, right in the thick of the worksite: the machines, the precision of every move and the earthworks, showcased in a short, punchy…",
+    "cat": "build",
+    "name": "SBG Concept"
+   },
+   "nl": {
+    "title": "SBG Concept — dronevideo bouw | CHRLS Production",
+    "desc": "Een video voor SBG Concept, midden op de werf: de machines, elke precieze beweging en de grondwerken, in de verf gezet in een kort, ritmisch format.",
+    "cat": "build",
+    "name": "SBG Concept"
+   }
+  },
+  "SBGN": {
+   "fr": {
+    "title": "SBG Concept × Natur’Arbor — vidéo drone bâtiment | CHRLS Production",
+    "desc": "Une vidéo pour SBG Concept et Natur’Arbor, deux métiers complémentaires des parcs et jardins, réunis à l’image pour montrer leur savoir-faire du terrain…",
+    "cat": "build",
+    "name": "SBG Concept × Natur’Arbor"
+   },
+   "en": {
+    "title": "SBG Concept × Natur’Arbor — construction drone video | CHRLS Production",
+    "desc": "A video for SBG Concept and Natur’Arbor, two businesses with complementary skills in parks and gardens, brought together on screen to show their craft…",
+    "cat": "build",
+    "name": "SBG Concept × Natur’Arbor"
+   },
+   "nl": {
+    "title": "SBG Concept × Natur’Arbor — dronevideo bouw | CHRLS Production",
+    "desc": "Een video voor SBG Concept en Natur’Arbor, twee bedrijven met complementaire expertise in parken en tuinen, samen in beeld gebracht om hun vakmanschap te…",
+    "cat": "build",
+    "name": "SBG Concept × Natur’Arbor"
+   }
+  },
+  "KIM": {
+   "fr": {
+    "title": "Kimmo — vidéo immobilière | CHRLS Production",
+    "desc": "Pour Kimmo, j’ai réalisé une série de vidéos pour les réseaux sociaux : des biens à Couillet, Gilly et Thuin, et un ancien restaurant à Walcourt.",
+    "cat": "realestate",
+    "name": "Kimmo"
+   },
+   "en": {
+    "title": "Kimmo — real estate video | CHRLS Production",
+    "desc": "For Kimmo, I produced a series of social media videos: properties in Couillet, Gilly and Thuin, plus a former restaurant in Walcourt.",
+    "cat": "realestate",
+    "name": "Kimmo"
+   },
+   "nl": {
+    "title": "Kimmo — vastgoedvideo | CHRLS Production",
+    "desc": "Voor Kimmo maakte ik een reeks video’s voor sociale media: panden in Couillet, Gilly en Thuin, en een voormalig restaurant in Walcourt.",
+    "cat": "realestate",
+    "name": "Kimmo"
+   }
+  },
+  "CAM": {
+   "fr": {
+    "title": "Camimax — vidéo immobilière | CHRLS Production",
+    "desc": "Une visite vidéo pour Camimax à Villers-Perwin : un format vertical pensé pour les réseaux sociaux, qui fait découvrir le bien pièce par pièce.",
+    "cat": "realestate",
+    "name": "Camimax"
+   },
+   "en": {
+    "title": "Camimax — real estate video | CHRLS Production",
+    "desc": "A video tour for Camimax in Villers-Perwin: a vertical format designed for social media that reveals the property room by room.",
+    "cat": "realestate",
+    "name": "Camimax"
+   },
+   "nl": {
+    "title": "Camimax — vastgoedvideo | CHRLS Production",
+    "desc": "Een videorondleiding voor Camimax in Villers-Perwin: een verticaal format voor sociale media dat het pand kamer per kamer laat ontdekken.",
+    "cat": "realestate",
+    "name": "Camimax"
+   }
+  },
+  "MDA": {
+   "fr": {
+    "title": "Domaine Mont des Anges — vidéo gastronomie | CHRLS Production",
+    "desc": "Une soirée de dégustation au Domaine Mont des Anges. Une réalisation CHRLS Production, vidéaste et pilote de drone dans le Hainaut.",
+    "cat": "hospitality",
+    "name": "Domaine Mont des Anges"
+   },
+   "en": {
+    "title": "Domaine Mont des Anges — food & venue video | CHRLS Production",
+    "desc": "A tasting evening at Domaine Mont des Anges. A CHRLS Production film, videographer and drone pilot in Hainaut, Belgium.",
+    "cat": "hospitality",
+    "name": "Domaine Mont des Anges"
+   },
+   "nl": {
+    "title": "Domaine Mont des Anges — horecavideo | CHRLS Production",
+    "desc": "Een proefavond op Domaine Mont des Anges. Een productie van CHRLS Production, videograaf en dronepiloot in Henegouwen.",
+    "cat": "hospitality",
+    "name": "Domaine Mont des Anges"
+   }
+  },
+  "LOU": {
+   "fr": {
+    "title": "Boulangerie Louise — vidéo gastronomie | CHRLS Production",
+    "desc": "Trois vidéos pour la Boulangerie Louise, trois produits phares : la brioche, le pain et la baguette.",
+    "cat": "hospitality",
+    "name": "Boulangerie Louise"
+   },
+   "en": {
+    "title": "Boulangerie Louise — food & venue video | CHRLS Production",
+    "desc": "Three videos for Boulangerie Louise, three signature products: brioche, bread and baguette.",
+    "cat": "hospitality",
+    "name": "Boulangerie Louise"
+   },
+   "nl": {
+    "title": "Boulangerie Louise — horecavideo | CHRLS Production",
+    "desc": "Drie video’s voor Boulangerie Louise, drie topproducten: brioche, brood en baguette. Een productie van CHRLS Production, videograaf en dronepiloot in Henegouwen.",
+    "cat": "hospitality",
+    "name": "Boulangerie Louise"
+   }
+  },
+  "ELX": {
+   "fr": {
+    "title": "L’élixir des sens — vidéo gastronomie | CHRLS Production",
+    "desc": "À deux pas du lac de Genval, L’élixir des sens propose une cuisine gastronomique et créative qui évolue au fil des saisons.",
+    "cat": "hospitality",
+    "name": "L’élixir des sens"
+   },
+   "en": {
+    "title": "L’élixir des sens — food & venue video | CHRLS Production",
+    "desc": "A stone’s throw from Lake Genval, L’élixir des sens serves creative fine dining that changes with the seasons.",
+    "cat": "hospitality",
+    "name": "L’élixir des sens"
+   },
+   "nl": {
+    "title": "L’élixir des sens — horecavideo | CHRLS Production",
+    "desc": "Op een steenworp van het Meer van Genval serveert L’élixir des sens een creatieve gastronomische keuken die met de seizoenen meegaat.",
+    "cat": "hospitality",
+    "name": "L’élixir des sens"
+   }
+  },
+  "MON": {
+   "fr": {
+    "title": "Mona Ilsa — vidéo gastronomie | CHRLS Production",
+    "desc": "Mona Ilsa imagine la décoration et l’univers des mariages, du thème jusqu’au moindre détail.",
+    "cat": "hospitality",
+    "name": "Mona Ilsa"
+   },
+   "en": {
+    "title": "Mona Ilsa — food & venue video | CHRLS Production",
+    "desc": "Mona Ilsa designs wedding decor and the whole look and feel of the day, from the theme down to the smallest detail.",
+    "cat": "hospitality",
+    "name": "Mona Ilsa"
+   },
+   "nl": {
+    "title": "Mona Ilsa — horecavideo | CHRLS Production",
+    "desc": "Mona Ilsa bedenkt de decoratie en de volledige look van een huwelijk, van het thema tot het kleinste detail.",
+    "cat": "hospitality",
+    "name": "Mona Ilsa"
+   }
+  },
+  "BIV": {
+   "fr": {
+    "title": "BIV Team — vidéo d’entreprise | CHRLS Production",
+    "desc": "Pour BIV Team, j’ai réalisé une vidéo corporate pour chacun des membres du personnel, en partenariat avec Wax Production.",
+    "cat": "corporate",
+    "name": "BIV Team"
+   },
+   "en": {
+    "title": "BIV Team — corporate video | CHRLS Production",
+    "desc": "For BIV Team, I made a corporate video for each staff member, in partnership with Wax Production.",
+    "cat": "corporate",
+    "name": "BIV Team"
+   },
+   "nl": {
+    "title": "BIV Team — bedrijfsvideo | CHRLS Production",
+    "desc": "Voor BIV Team maakte ik een bedrijfsvideo voor elk personeelslid, in samenwerking met Wax Production.",
+    "cat": "corporate",
+    "name": "BIV Team"
+   }
+  },
+  "SER": {
+   "fr": {
+    "title": "La Serre — réalisation vidéo | CHRLS Production",
+    "desc": "Le temps d’un week-end client à La Serre, j’ai filmé les tatoueurs et tatoueuses à l’œuvre.",
+    "cat": "other",
+    "name": "La Serre"
+   },
+   "en": {
+    "title": "La Serre — video production | CHRLS Production",
+    "desc": "During a client weekend at La Serre, I filmed the tattoo artists at work. A CHRLS Production film, videographer and drone pilot in Hainaut, Belgium.",
+    "cat": "other",
+    "name": "La Serre"
+   },
+   "nl": {
+    "title": "La Serre — videoproductie | CHRLS Production",
+    "desc": "Tijdens een klantenweekend bij La Serre filmde ik de tatoeëerders aan het werk. Een productie van CHRLS Production, videograaf en dronepiloot in Henegouwen.",
+    "cat": "other",
+    "name": "La Serre"
+   }
+  },
+  "ECL": {
+   "fr": {
+    "title": "Éclipse — projet vidéo personnel | CHRLS Production",
+    "desc": "Un projet perso dont je suis particulièrement fier. Une réalisation CHRLS Production, vidéaste et pilote de drone dans le Hainaut.",
+    "cat": "personal",
+    "name": "Éclipse"
+   },
+   "en": {
+    "title": "Eclipse — personal video project | CHRLS Production",
+    "desc": "A personal project I’m especially proud of. A CHRLS Production film, videographer and drone pilot in Hainaut, Belgium.",
+    "cat": "personal",
+    "name": "Eclipse"
+   },
+   "nl": {
+    "title": "Eclips — persoonlijk videoproject | CHRLS Production",
+    "desc": "Een persoonlijk project waar ik bijzonder trots op ben. Een productie van CHRLS Production, videograaf en dronepiloot in Henegouwen.",
+    "cat": "personal",
+    "name": "Eclips"
+   }
+  },
+  "EMP": {
+   "fr": {
+    "title": "Plateau d’Emparis — projet vidéo personnel | CHRLS Production",
+    "desc": "Une randonnée sur le plateau d’Emparis avec un ami : 4 jours, 50 km de marche et 3 500 m de dénivelé positif, 25 kg sur le dos et en autonomie complète.",
+    "cat": "personal",
+    "name": "Plateau d’Emparis"
+   },
+   "en": {
+    "title": "Plateau d’Emparis — personal video project | CHRLS Production",
+    "desc": "A trek across the Plateau d’Emparis with a friend: 4 days, 50 km on foot and 3,500 m of elevation gain, carrying 25 kg each, fully self-sufficient.",
+    "cat": "personal",
+    "name": "Plateau d’Emparis"
+   },
+   "nl": {
+    "title": "Plateau d’Emparis — persoonlijk videoproject | CHRLS Production",
+    "desc": "Een trektocht over het Plateau d’Emparis met een vriend: 4 dagen, 50 km wandelen en 3.500 hoogtemeters, met 25 kg op de rug en volledig zelfvoorzienend.",
+    "cat": "personal",
+    "name": "Plateau d’Emparis"
+   }
+  },
+  "MOTO": {
+   "fr": {
+    "title": "Moto — projet vidéo personnel | CHRLS Production",
+    "desc": "Un projet perso qui allie deux de mes passions : la moto et la vidéo. Une réalisation CHRLS Production, vidéaste et pilote de drone dans le Hainaut.",
+    "cat": "personal",
+    "name": "Moto"
+   },
+   "en": {
+    "title": "Moto — personal video project | CHRLS Production",
+    "desc": "A personal project that brings together two of my passions: motorcycles and video. A CHRLS Production film, videographer and drone pilot in Hainaut, Belgium.",
+    "cat": "personal",
+    "name": "Moto"
+   },
+   "nl": {
+    "title": "Moto — persoonlijk videoproject | CHRLS Production",
+    "desc": "Een persoonlijk project dat twee van mijn passies samenbrengt: motorrijden en video. Een productie van CHRLS Production, videograaf en dronepiloot in Henegouwen.",
+    "cat": "personal",
+    "name": "Moto"
+   }
+  }
+ }
+}

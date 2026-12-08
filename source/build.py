@@ -1,0 +1,437 @@
+#!/usr/bin/env python3
+"""Turns the CHRLS canvas pages (*.dc.html) into the static site published on Netlify.
+
+  python3 build.py            # prepare + prerender + finalize into ./site
+Steps: 1) prepare: rewrite links/assets, add the form and SEO bits, write prerender inputs;
+       2) prerender: headless Chrome renders each page once (dc-lite, prerender mode);
+       3) finalize: clean up, head tags, sitemap, robots, redirects, headers.
+"""
+import hashlib, html, json, os, re, shutil, subprocess, sys, threading, http.server, functools
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+CFG = json.load(open(HERE / 'config.json'))
+SRC = Path(CFG['pages_dir'])            # the canvas pages
+FOUND = json.load(open(CFG['assets_map']))  # blob id -> local file
+BUILD = Path(CFG['work_dir'])           # prerender inputs (served locally)
+OUT = Path(CFG['out_dir'])              # final site (Netlify publish dir)
+SITE = 'https://chrlsproduction.com'
+LANGS = ['fr', 'en', 'nl']
+SEG = {'fr': 'projets', 'en': 'projects', 'nl': 'projecten'}
+LEGAL = {'fr': 'mentions-legales', 'en': 'legal-notice', 'nl': 'wettelijke-vermeldingen'}
+SLUG = {
+    '12H': '12h-de-spa', 'BIV': 'biv-team', 'CAM': 'camimax', 'CSB': 'centre-sportif-bertransart',
+    'DUC': 'ducati-days', 'ECL': 'eclipse', 'ELX': 'elixir-des-sens', 'EMP': 'plateau-emparis',
+    'EN': 'energy', 'KIM': 'kimmo', 'LOU': 'boulangerie-louise', 'MC-KRO': 'kromatiek',
+    'MC-PAS': 'passshok', 'MC-STV': 'stv', 'MDA': 'domaine-mont-des-anges', 'MON': 'mona-ilsa',
+    'MOTO': 'moto', 'RCF': 'rugby-club-frameries', 'RGCH': 'rgch', 'RQ': 'ronquieres-festival',
+    'SBGN': 'sbg-concept-natur-arbor', 'SBGT': 'sbg-concept', 'SER': 'la-serre',
+    'SSS': 'scene-sur-sambre', 'WEC': 'wec-spa-2024',
+}
+SEO = json.load(open(HERE / 'seo.json'))
+AMAP = {}
+
+
+def page_url(name):
+    """'Projet-RQ-FR' -> '/fr/projets/ronquieres-festival/' (None if the page is not published)."""
+    m = re.fullmatch(r'(V3|Categorie|Legal|Page-404|Projet(?:-(.+))?)-(FR|EN|NL)', name)
+    if not m:
+        return None
+    kind, code, L = m.group(1), m.group(2), m.group(3).lower()
+    if kind == 'V3':
+        return f'/{L}/'
+    if kind == 'Categorie':
+        return f'/{L}/{SEG[L]}/'
+    if kind == 'Legal':
+        return f'/{L}/{LEGAL[L]}/'
+    if kind == 'Page-404':
+        return '/404.html' if L == 'fr' else f'/{L}/404.html'
+    if code is None:
+        return f'/{L}/{SEG[L]}/'   # the old generic project page: send to the list
+    return f'/{L}/{SEG[L]}/{SLUG[code]}/'
+
+
+def pages():
+    out = []
+    for f in sorted(SRC.glob('*.dc.html')):
+        name = f.name[:-len('.dc.html')]
+        if name.startswith(('Main', 'V2-')) or re.fullmatch(r'Projet-(FR|EN|NL)', name):
+            continue
+        out.append(name)
+    return out
+
+
+# ---------- assets ----------
+def short(path):
+    return hashlib.sha256(open(path, 'rb').read()).hexdigest()[:8]
+
+
+def build_assets():
+    """Copies fonts, icons, the runtime, images (as WebP) and the hero video. Returns {old url: new url}."""
+    amap = {}
+    dst = BUILD / 'assets'
+    for d in ('img', 'video', 'fonts', 'js', 'og'):
+        (dst / d).mkdir(parents=True, exist_ok=True)
+    from PIL import Image
+    used = {}
+    for name in pages():
+        for bid in re.findall(r'/_blob/([0-9a-f]{32})', (SRC / f'{name}.dc.html').read_text()):
+            used.setdefault(bid, name)
+    taken = set()
+    for bid, first in used.items():
+        src = Path(FOUND[bid])
+        stem = re.sub(r'[^a-z0-9]+', '-', src.stem.lower()).strip('-')
+        if re.fullmatch(r'([0-9a-f]{8}-)?image(-\d+)?', stem) or len(stem) < 3:
+            m = re.fullmatch(r'Projet-(.+)-(FR|EN|NL)', first)
+            stem = (SLUG.get(m.group(1)) if m else 'chrls') + '-photo'
+        parent = re.sub(r'[^a-z0-9]+', '-', src.parent.name.lower()).strip('-')
+        if parent and parent not in ('uploads', 'assets', 'user-data', 'out', 'minia') and not stem.startswith(parent):
+            stem = f'{parent}-{stem}'
+        h = short(src)
+        if src.suffix.lower() == '.mp4':
+            # the home video: a lighter encode, plus a smaller one for phones
+            hv = CFG['hero_video']
+            names = {}
+            for k in ('big', 'small'):
+                p = Path(hv[k])
+                o = dst / 'video' / f'{p.stem}-{short(p)}.mp4'
+                shutil.copyfile(p, o)
+                names[k] = f'/assets/video/{o.name}'
+            amap[f'/_blob/{bid}'] = names['big']
+            amap['__hero_small__'] = names['small']
+            continue
+        base = f'{stem}-{h}'
+        while base in taken:
+            base += 'x'
+        taken.add(base)
+        out = dst / 'img' / f'{base}.webp'
+        if not out.exists():
+            im = Image.open(src)
+            alpha = im.mode in ('RGBA', 'LA') or (im.mode == 'P' and 'transparency' in im.info)
+            im = im.convert('RGBA' if alpha else 'RGB')
+            im.save(out, 'WEBP', quality=90 if alpha else 82, method=6)
+        amap[f'/_blob/{bid}'] = f'/assets/img/{out.name}'
+    # fonts (self-hosted: no request to Google)
+    fsrc = Path(CFG['fonts_dir'])
+    fonts = {
+        'dm-sans-latin.woff2': fsrc / '@fontsource-variable/dm-sans/files/dm-sans-latin-opsz-normal.woff2',
+        'dm-sans-latin-ext.woff2': fsrc / '@fontsource-variable/dm-sans/files/dm-sans-latin-ext-opsz-normal.woff2',
+        'bebas-neue-latin.woff2': fsrc / '@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2',
+        'bebas-neue-latin-ext.woff2': fsrc / '@fontsource/bebas-neue/files/bebas-neue-latin-ext-400-normal.woff2',
+    }
+    for n, p in fonts.items():
+        shutil.copyfile(p, dst / 'fonts' / n)
+    # icons
+    for n in ('favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'):
+        shutil.copyfile(Path(CFG['brand_dir']) / n, BUILD / n)
+    # runtime
+    js = (HERE / 'dc-lite.js').read_bytes()
+    jsn = f'dc-lite-{hashlib.sha256(js).hexdigest()[:8]}.js'
+    for old in (dst / 'js').glob('dc-lite-*.js'):
+        old.unlink()
+    (dst / 'js' / jsn).write_bytes(js)
+    amap['__runtime__'] = f'/assets/js/{jsn}'
+    return amap
+
+
+FONT_CSS = """@font-face{font-family:'DM Sans';font-style:normal;font-display:swap;font-weight:100 1000;src:url(/assets/fonts/dm-sans-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'DM Sans';font-style:normal;font-display:swap;font-weight:100 1000;src:url(/assets/fonts/dm-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Bebas Neue';font-style:normal;font-display:swap;font-weight:400;src:url(/assets/fonts/bebas-neue-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Bebas Neue';font-style:normal;font-display:swap;font-weight:400;src:url(/assets/fonts/bebas-neue-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+.vh{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}"""
+
+HOME_EARLY = """<script>try{var h=(location.hash||'').slice(1);if(sessionStorage.getItem('chrls_intro')==='1'||['work','story','process','contact'].indexOf(h)>=0)document.documentElement.className+=' no-intro'}catch(e){}</script>
+<style>.no-intro .ld,.no-intro .ld-line{display:none!important}.no-intro #top{--d:.15s!important}</style>"""
+
+
+# ---------- per page ----------
+def split_page(text):
+    head_title = re.search(r'<title>(.*?)</title>', text, re.S).group(1)
+    lang = re.search(r'<html lang="(\w+)"', text).group(1)
+    helmet = text[text.index('<helmet>') + len('<helmet>'):text.index('</helmet>')]
+    body = text[text.index('</helmet>') + len('</helmet>'):text.index('</x-dc>')]
+    m = re.search(r'(<script type="text/x-dc"[^>]*>)(.*?)</script>', text, re.S)
+    return head_title, lang, helmet, body, m.group(1), m.group(2)
+
+
+def rewrite(s, amap):
+    s = re.sub(r'/_blob/[0-9a-f]{32}', lambda m: amap.get(m.group(0), m.group(0)), s)
+
+    def link(m):
+        u = page_url(m.group(1))
+        return u if u else m.group(0)
+    return re.sub(r'\b((?:V3|Categorie|Legal|Page-404|Projet)(?:-[A-Z0-9]+)*-(?:FR|EN|NL))\.dc\.html', link, s)
+
+
+def patch_home(body, code, L):
+    t = SEO['home'][L]
+    # H1: what the page is about, for Google and screen readers; the logo stays as it is
+    body = body.replace('<h1 class="logo-c bebas" aria-label="CHRLS Production">',
+                        f'<h1 class="logo-c bebas"><span class="vh">{html.escape(t["h1"])}</span>', 1)
+    body = body.replace('<span class="lg-word">', '<span class="lg-word" aria-hidden="true">', 1)
+    body = body.replace('<span class="lg-sub">', '<span class="lg-sub" aria-hidden="true">', 1)
+    # where he works, said once, quietly
+    body = re.sub(r'(<p class="contact-txt">.*?</p>)',
+                  lambda m: m.group(1) + f'\n        <p class="contact-zone">{html.escape(t["zone"])}</p>', body, count=1, flags=re.S)
+    # the form, sent through Netlify Forms
+    body = body.replace('<form class="cform">',
+                        '<form class="cform" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field">'
+                        f'<input type="hidden" name="form-name" value="contact"><input type="hidden" name="langue" value="{L}">'
+                        '<p class="vh" aria-hidden="true"><label>Ne pas remplir <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>', 1)
+    for fid, nm in (('f-name', 'nom'), ('f-mail', 'email'), ('f-type', 'type'), ('f-src', 'source'), ('f-msg', 'message')):
+        body = re.sub(rf'(<(?:input|select|textarea) id="{fid}")', rf'\1 name="{nm}"', body, count=1)
+    # the home video: phones get the lighter file
+    m = re.search(r'<video class="hero-vid" src="([^"]+)"', body)
+    if m and '__hero_small__' in AMAP:
+        body = body.replace(m.group(0), '<video class="hero-vid"', 1)
+        body = re.sub(r'(<video class="hero-vid"[^>]*>)', lambda v: v.group(1) + f'<source src="{m.group(1)}" type="video/mp4" media="(min-width: 801px)"><source src="{AMAP["__hero_small__"]}" type="video/mp4">', body, count=1)
+    send = "this.setState({ sent: true, err: false });"
+    assert send in code, 'send handler not found'
+    code = code.replace(send, "try { const f = document.querySelector('form.cform'); if (f) fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)).toString() }).catch(() => {}); } catch (e) {}\n        " + send, 1)
+    return body, code
+
+
+def prepare():
+    if BUILD.exists():
+        shutil.rmtree(BUILD)
+    BUILD.mkdir(parents=True)
+    amap = build_assets()
+    AMAP.update(amap)
+    manifest = []
+    for name in pages():
+        text = (SRC / f'{name}.dc.html').read_text()
+        title, lang, helmet, body, xtag, code = split_page(text)
+        helmet = re.sub(r'<link rel="preconnect" href="https://fonts\.googleapis\.com">\s*', '', helmet)
+        helmet = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com[^>]*>\s*', '', helmet)
+        helmet, body, code = rewrite(helmet, amap), rewrite(body, amap), rewrite(code, amap)
+        L = lang
+        if name.startswith('V3-'):
+            body, code = patch_home(body, code, L)
+            helmet += '\n<style>.contact-zone{margin:-12px 0 0;max-width:380px;color:#959595;font-size:14px;line-height:1.55}@media (max-width:760px){.contact-zone{order:4;width:100%;max-width:none;margin:18px 0 0;text-align:center;font-size:13px}}</style>'
+        url = page_url(name)
+        path = BUILD / (url.lstrip('/') + ('' if url.endswith('.html') else 'index.html'))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        early = HOME_EARLY if name.startswith('V3-') else ''
+        doc = f"""<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<!--SEO-->
+<link rel="preload" href="/assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>{FONT_CSS}</style>
+<style>@media (prefers-reduced-motion:no-preference){{@view-transition{{navigation:auto}}}}</style>
+{early}
+{helmet.strip()}
+</head>
+<body>
+<template id="dc-src">{body}</template>
+{xtag}{code}</script>
+<script>window.__DC_PRERENDER=1</script>
+<script src="{amap['__runtime__']}"></script>
+</body>
+</html>
+"""
+        path.write_text(doc)
+        manifest.append({'name': name, 'url': url, 'file': str(path.relative_to(BUILD)), 'lang': lang})
+    json.dump({'pages': manifest, 'amap': amap}, open(BUILD / '_manifest.json', 'w'), indent=1)
+    print('prepared', len(manifest), 'pages')
+
+
+# ---------- prerender ----------
+def serve(root, port):
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(root))
+    class Quiet(handler.func):
+        def log_message(self, *a):
+            pass
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', port), functools.partial(Quiet, directory=str(root)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv
+
+
+def prerender():
+    from playwright.sync_api import sync_playwright
+    man = json.load(open(BUILD / '_manifest.json'))
+    srv = serve(BUILD, 8777)
+    base = 'http://127.0.0.1:8777'
+    errors = []
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=CFG.get('chrome', '/usr/bin/google-chrome'), args=['--no-sandbox'])
+        for pg_info in man['pages']:
+            ctx = b.new_context(viewport={'width': 1440, 'height': 900})
+            ctx.route('**/*', lambda r: r.abort() if (not r.request.url.startswith(base) or r.request.resource_type in ('media', 'image', 'font')) else r.continue_())
+            pg = ctx.new_page()
+            pg.on('pageerror', lambda e, n=pg_info['name']: errors.append((n, str(e))))
+            pg.goto(base + pg_info['url'], wait_until='domcontentloaded')
+            pg.wait_for_function('window.__DC_DONE === true', timeout=15000)
+            out = pg.evaluate("'<!doctype html>\\n' + document.documentElement.outerHTML")
+            (BUILD / (pg_info['file'] + '.pre')).write_text(out)
+            ctx.close()
+        b.close()
+    srv.shutdown()
+    if errors:
+        print('PAGE ERRORS:', errors[:10])
+    print('prerendered', len(man['pages']))
+
+
+# ---------- finalize ----------
+def alt_group(name):
+    m = re.fullmatch(r'(.+)-(FR|EN|NL)', name)
+    return m.group(1)
+
+
+def og_image(src_path, slug):
+    from PIL import Image
+    out = OUT / 'assets' / 'og' / f'{slug}.jpg'
+    out.parent.mkdir(parents=True, exist_ok=True)
+    im = Image.open(src_path).convert('RGB')
+    W, H = 1200, 630
+    r = max(W / im.width, H / im.height)
+    im = im.resize((round(im.width * r), round(im.height * r)), Image.LANCZOS)
+    x, y = (im.width - W) // 2, (im.height - H) // 2
+    im.crop((x, y, x + W, y + H)).save(out, 'JPEG', quality=84, optimize=True, progressive=True)
+    return f'/assets/og/{slug}.jpg'
+
+
+def seo_for(name, L):
+    group = alt_group(name)
+    if group == 'V3':
+        d = SEO['home'][L]
+        return d['title'], d['desc'], True
+    if group == 'Categorie':
+        d = SEO['projects'][L]
+        return d['title'], d['desc'], True
+    if group == 'Legal':
+        d = SEO['legal'][L]
+        return d['title'], d['desc'], True
+    if group == 'Page-404':
+        d = SEO['404'][L]
+        return d['title'], d['desc'], False
+    code = group[len('Projet-'):]
+    d = SEO['project'][code][L]
+    return d['title'], d['desc'], True
+
+
+def finalize():
+    man = json.load(open(BUILD / '_manifest.json'))
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    shutil.copytree(BUILD / 'assets', OUT / 'assets')
+    for n in ('favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'):
+        shutil.copyfile(BUILD / n, OUT / n)
+    by_group = {}
+    for pinfo in man['pages']:
+        by_group.setdefault(alt_group(pinfo['name']), {})[pinfo['lang']] = pinfo['url']
+    og_src = CFG['og_sources']
+    sitemap = []
+    for pinfo in man['pages']:
+        name, url, L = pinfo['name'], pinfo['url'], pinfo['lang']
+        s = (BUILD / (pinfo['file'] + '.pre')).read_text()
+        # drop the prerender switch; block templates go before the scripts
+        s = s.replace('<script>window.__DC_PRERENDER=1</script>', '')
+        tpls = re.findall(r'<template data-dc-b="\d+">.*?</template>', s, re.S)
+        for t in tpls:
+            s = s.replace(t, '', 1)
+        i = s.index('<script type="text/x-dc"')
+        s = s[:i] + '\n'.join(tpls) + '\n' + s[i:]
+        title, desc, index = seo_for(name, L)
+        group = alt_group(name)
+        alts = by_group.get(group, {})
+        slug = (url.strip('/').replace('/', '-').replace('.html', '') or 'home')
+        src_img = og_src.get(group) or og_src['default']
+        og = og_image(src_img, slug if group != 'Page-404' else 'default')
+        head = [f'<meta name="description" content="{html.escape(desc)}">']
+        if index:
+            head.append(f'<link rel="canonical" href="{SITE}{url}">')
+            for l2 in LANGS:
+                if l2 in alts:
+                    head.append(f'<link rel="alternate" hreflang="{l2}" href="{SITE}{alts[l2]}">')
+            if group == 'V3':
+                head.append(f'<link rel="alternate" hreflang="x-default" href="{SITE}/">')
+        else:
+            head.append('<meta name="robots" content="noindex">')
+        loc = {'fr': 'fr_BE', 'en': 'en_GB', 'nl': 'nl_BE'}[L]
+        head += [
+            '<meta name="theme-color" content="#0A0A0B">',
+            '<link rel="icon" href="/favicon.ico" sizes="32x32">',
+            '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
+            '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
+            '<link rel="manifest" href="/site.webmanifest">',
+            '<meta property="og:site_name" content="CHRLS Production">',
+            '<meta property="og:type" content="website">',
+            f'<meta property="og:locale" content="{loc}">',
+            f'<meta property="og:title" content="{html.escape(title)}">',
+            f'<meta property="og:description" content="{html.escape(desc)}">',
+            f'<meta property="og:url" content="{SITE}{url}">',
+            f'<meta property="og:image" content="{SITE}{og}">',
+            '<meta property="og:image:width" content="1200">',
+            '<meta property="og:image:height" content="630">',
+            '<meta name="twitter:card" content="summary_large_image">',
+        ]
+        ld = jsonld(group, L, url, title, desc, og, by_group)
+        if ld:
+            head.append('<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>')
+        s = re.sub(r'<title>.*?</title>', f'<title>{html.escape(title)}</title>', s, count=1, flags=re.S)
+        s = s.replace('<!--SEO-->', '\n'.join(head), 1)
+        dst = OUT / pinfo['file']
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_text(s)
+        if index:
+            sitemap.append((url, alts, group == 'V3'))
+    write_sitemap(sitemap)
+    (OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
+    (OUT / 'site.webmanifest').write_text(json.dumps({
+        'name': 'CHRLS Production', 'short_name': 'CHRLS', 'start_url': '/',
+        'icons': [{'src': '/icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
+                  {'src': '/icon-512.png', 'sizes': '512x512', 'type': 'image/png'}],
+        'theme_color': '#0A0A0B', 'background_color': '#0A0A0B', 'display': 'browser'}, indent=1))
+    shutil.copyfile(HERE / '_redirects', OUT / '_redirects')
+    shutil.copyfile(HERE / '_headers', OUT / '_headers')
+    print('finalized', len(man['pages']), 'pages,', len(sitemap), 'in the sitemap')
+
+
+def jsonld(group, L, url, title, desc, og, by_group):
+    home = {'fr': 'Accueil', 'en': 'Home', 'nl': 'Home'}[L]
+    plist = {'fr': 'Projets', 'en': 'Projects', 'nl': 'Projecten'}[L]
+    if group == 'V3':
+        return {
+            '@context': 'https://schema.org', '@type': 'ProfessionalService', 'name': 'CHRLS Production',
+            'url': SITE + url, 'image': SITE + og, 'logo': SITE + '/icon-512.png', 'description': desc,
+            'founder': {'@type': 'Person', 'name': 'Dario Charles'},
+            'address': {'@type': 'PostalAddress', 'addressRegion': {'fr': 'Hainaut', 'en': 'Hainaut', 'nl': 'Henegouwen'}[L], 'addressCountry': 'BE'},
+            'areaServed': {'@type': 'Country', 'name': {'fr': 'Belgique', 'en': 'Belgium', 'nl': 'België'}[L]},
+            'sameAs': ['https://www.instagram.com/chrls.prod/', 'https://www.youtube.com/@CHRLS.PRODUCTION',
+                       'https://www.linkedin.com/in/dario-charles-692b383a6/'],
+        }
+    if group == 'Categorie':
+        items = [(home, f'/{L}/'), (plist, url)]
+    elif group.startswith('Projet-'):
+        items = [(home, f'/{L}/'), (plist, f'/{L}/{SEG[L]}/'), (title.split(' — ')[0], url)]
+    else:
+        return None
+    return {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': SITE + u} for i, (n, u) in enumerate(items)]}
+
+
+def write_sitemap(entries):
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+    for url, alts, is_home in entries:
+        lines.append('  <url>')
+        lines.append(f'    <loc>{SITE}{url}</loc>')
+        for l2 in LANGS:
+            if l2 in alts:
+                lines.append(f'    <xhtml:link rel="alternate" hreflang="{l2}" href="{SITE}{alts[l2]}"/>')
+        if is_home:
+            lines.append(f'    <xhtml:link rel="alternate" hreflang="x-default" href="{SITE}/"/>')
+        lines.append('  </url>')
+    lines.append('</urlset>')
+    (OUT / 'sitemap.xml').write_text('\n'.join(lines) + '\n')
+
+
+if __name__ == '__main__':
+    steps = sys.argv[1:] or ['prepare', 'prerender', 'finalize']
+    for st in steps:
+        globals()[st]()

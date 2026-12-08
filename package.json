@@ -1,0 +1,8 @@
+{
+  "name": "chrls-site",
+  "private": true,
+  "description": "CHRLS Production website (FR / EN / NL), hosted on Netlify",
+  "dependencies": {
+    "nodemailer": "^6.9.16"
+  }
+}
