@@ -1,6 +1,9 @@
-# Other addresses of the site go to chrlsproduction.com
+# Other addresses of the site go to https://chrlsproduction.com (rules match one protocol, so http and https are both listed)
+http://www.chrlsproduction.com/*   https://chrlsproduction.com/:splat  301!
 https://www.chrlsproduction.com/*  https://chrlsproduction.com/:splat  301!
+http://chrlsproduction.be/*        https://chrlsproduction.com/:splat  301!
 https://chrlsproduction.be/*       https://chrlsproduction.com/:splat  301!
+http://www.chrlsproduction.be/*    https://chrlsproduction.com/:splat  301!
 https://www.chrlsproduction.be/*   https://chrlsproduction.com/:splat  301!
 
 # The home address opens in the visitor's language (a language picked on the site is remembered: nf_lang cookie)
