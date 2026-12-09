@@ -31,6 +31,7 @@ SLUG = {
 }
 SEO = json.load(open(HERE / 'seo.json'))
 IMG_NAMES = json.load(open(HERE / 'img_names.json'))  # blob id -> file name (without hash)
+VARIANTS = (720, 1080)  # widths of the smaller copies of each picture
 AMAP = {}
 
 
@@ -119,6 +120,16 @@ def build_assets():
             alpha = im.mode in ('RGBA', 'LA') or (im.mode == 'P' and 'transparency' in im.info)
             im = im.convert('RGBA' if alpha else 'RGB')
             im.save(out, 'WEBP', quality=90 if alpha else 82, method=6)
+        # smaller copies for phones and small columns (srcset): 720 and 1080 px wide
+        for vw in VARIANTS:
+            vout = dst / 'img' / f'{base}-w{vw}.webp'
+            if vout.exists():
+                continue
+            with Image.open(out) as im:
+                if im.width < vw * 1.25:
+                    continue
+                alpha = im.mode in ('RGBA', 'LA')
+                im.resize((vw, round(im.height * vw / im.width)), Image.LANCZOS).save(vout, 'WEBP', quality=90 if alpha else 80, method=6)
         amap[f'/_blob/{bid}'] = f'/assets/img/{out.name}'
     # fonts (self-hosted: no request to Google)
     fsrc = Path(CFG['fonts_dir'])
@@ -422,6 +433,8 @@ def finalize():
         s, videos = seo_extra.facades(s, L)
         # every picture states its size, so the page does not jump while pictures load
         s = add_dims(s)
+        # phones and small columns load a smaller copy of each picture
+        s = add_srcset(s, group)
         slug = (url.strip('/').replace('/', '-').replace('.html', '') or 'home')
         src_img = og_src.get(group) or og_src['default']
         og = og_image(src_img, slug if group != 'Page-404' else 'default')
@@ -522,6 +535,38 @@ def add_dims(s):
         end = 2 if tag.endswith('/>') else 1
         return tag[:-end].rstrip() + f' width="{w}" height="{h}"' + tag[-end:]
     return re.sub(r'<img\s[^>]*?src="(/assets/img/[^"]+)"[^>]*>', rep, s)
+
+
+SIZES = {
+    'tile': '(max-width: 600px) 92vw, (max-width: 1000px) 46vw, 31vw',        # projects page: 3 / 2 / 1 columns (page margins taken off)
+    'ctile': '(max-width: 760px) 46vw, (max-width: 1100px) 32vw, 19vw',      # home: category cards, 5 / 3 / 2 columns
+    'gallery': '(max-width: 640px) 92vw, (max-width: 960px) 46vw, 45vw',     # project photos (columns of about 280 px and more)
+    'cover': '(max-width: 760px) 92vw, 60vw',
+}
+
+
+def add_srcset(s, group):
+    """Adds srcset / sizes to the site's pictures that have smaller copies (-w720, -w1080)."""
+    def rep(m):
+        tag = m.group(0)
+        if 'srcset=' in tag:
+            return tag
+        src = m.group(1)
+        stem = src[:-len('.webp')]
+        cands = [(f'{stem}-w{vw}.webp', vw) for vw in VARIANTS if (OUT / f'{stem}-w{vw}.webp'.lstrip('/')).exists()]
+        if not cands or src not in _DIMS:
+            return tag
+        style = (re.search(r'style="([^"]*)"', tag) or [None, ''])[1]
+        if 'inset: 0' in style:
+            kind = 'ctile' if group == 'V3' else 'tile' if group == 'Categorie' else 'cover'
+        elif 'width: 100%' in style and 'height: auto' in style:
+            kind = 'gallery'
+        else:
+            return tag
+        srcset = ', '.join(f'{u} {w}w' for u, w in cands + [(src, _DIMS[src][0])])
+        end = 2 if tag.endswith('/>') else 1
+        return tag[:-end].rstrip() + f' srcset="{srcset}" sizes="{SIZES[kind]}"' + tag[-end:]
+    return re.sub(r'<img\s[^>]*?src="(/assets/img/[^"]+\.webp)"[^>]*>', rep, s)
 
 
 def write_llms():
