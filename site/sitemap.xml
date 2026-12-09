@@ -235,6 +235,24 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://chrlsproduction.com/nl/projecten/boulangerie-louise/"/>
   </url>
   <url>
+    <loc>https://chrlsproduction.com/en/projects/lv-atelier/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://chrlsproduction.com/fr/projets/lv-atelier/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://chrlsproduction.com/en/projects/lv-atelier/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://chrlsproduction.com/nl/projecten/lv-atelier/"/>
+  </url>
+  <url>
+    <loc>https://chrlsproduction.com/fr/projets/lv-atelier/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://chrlsproduction.com/fr/projets/lv-atelier/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://chrlsproduction.com/en/projects/lv-atelier/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://chrlsproduction.com/nl/projecten/lv-atelier/"/>
+  </url>
+  <url>
+    <loc>https://chrlsproduction.com/nl/projecten/lv-atelier/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://chrlsproduction.com/fr/projets/lv-atelier/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://chrlsproduction.com/en/projects/lv-atelier/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://chrlsproduction.com/nl/projecten/lv-atelier/"/>
+  </url>
+  <url>
     <loc>https://chrlsproduction.com/en/projects/kromatiek/</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://chrlsproduction.com/fr/projets/kromatiek/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://chrlsproduction.com/en/projects/kromatiek/"/>

@@ -502,6 +502,26 @@
     "name": "La Serre"
    }
   },
+  "LV": {
+   "fr": {
+    "title": "LV Atelier — réalisation vidéo | CHRLS Production",
+    "desc": "Pour l’ouverture de LV Atelier, un salon de beauté à Walcourt, j’ai réalisé une vidéo de présentation.",
+    "cat": "other",
+    "name": "LV Atelier"
+   },
+   "en": {
+    "title": "LV Atelier — video production | CHRLS Production",
+    "desc": "For the opening of LV Atelier, a beauty salon in Walcourt, I made a presentation video. A CHRLS Production film, videographer and drone pilot in Hainaut, Belgium.",
+    "cat": "other",
+    "name": "LV Atelier"
+   },
+   "nl": {
+    "title": "LV Atelier — videoproductie | CHRLS Production",
+    "desc": "Voor de opening van LV Atelier, een schoonheidssalon in Walcourt, maakte ik een voorstellingsvideo.",
+    "cat": "other",
+    "name": "LV Atelier"
+   }
+  },
   "ECL": {
    "fr": {
     "title": "Éclipse — projet vidéo personnel | CHRLS Production",

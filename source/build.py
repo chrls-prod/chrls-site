@@ -22,7 +22,7 @@ LEGAL = {'fr': 'mentions-legales', 'en': 'legal-notice', 'nl': 'wettelijke-verme
 SLUG = {
     '12H': '12h-de-spa', 'BIV': 'biv-team', 'CAM': 'camimax', 'CSB': 'centre-sportif-bertransart',
     'DUC': 'ducati-days', 'ECL': 'eclipse', 'ELX': 'elixir-des-sens', 'EMP': 'plateau-emparis',
-    'EN': 'energy', 'KIM': 'kimmo', 'LOU': 'boulangerie-louise', 'MC-KRO': 'kromatiek',
+    'EN': 'energy', 'KIM': 'kimmo', 'LOU': 'boulangerie-louise', 'LV': 'lv-atelier', 'MC-KRO': 'kromatiek',
     'MC-PAS': 'passshok', 'MC-STV': 'stv', 'MDA': 'domaine-mont-des-anges', 'MON': 'mona-ilsa',
     'MOTO': 'moto', 'RCF': 'rugby-club-frameries', 'RGCH': 'rgch', 'RQ': 'ronquieres-festival',
     'SBGN': 'sbg-concept-natur-arbor', 'SBGT': 'sbg-concept', 'SER': 'la-serre',
