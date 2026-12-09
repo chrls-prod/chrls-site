@@ -185,10 +185,78 @@ def patch_home(body, code, L):
     if m and '__hero_small__' in AMAP:
         body = body.replace(m.group(0), '<video class="hero-vid"', 1)
         body = re.sub(r'(<video class="hero-vid"[^>]*>)', lambda v: v.group(1) + f'<source src="{m.group(1)}" type="video/mp4" media="(min-width: 801px)"><source src="{AMAP["__hero_small__"]}" type="video/mp4">', body, count=1)
-    send = "this.setState({ sent: true, err: false });"
+    # the e-mail address is checked before sending (mailcheck.js), and repeated in the thank-you message
+    mt = MAILTXT[L]
+    mail_input = re.search(r'<input id="f-mail"[^>]*>', body)
+    assert mail_input, 'mail input not found'
+    body = body.replace(mail_input.group(0), mail_input.group(0) + '<p class="mail-hint" aria-live="polite" hidden></p>', 1)
+    body, n = re.subn(r'(<p class="thx-p">.*?</p>)', lambda m: m.group(1) + (
+        f'\n        <p class="thx-mail">{html.escape(mt["copy"])} <b>{{{{sentTo}}}}</b>. '
+        f'<button type="button" class="thx-fix" onClick="{{{{fix}}}}">{html.escape(mt["wrong"])}</button></p>'), body, count=1, flags=re.S)
+    assert n == 1, 'thank-you text not found'
+    send = "        this.setState({ sent: true, err: false });\n      },\n      again: () => this.setState({ sent: false, err: false }),"
     assert send in code, 'send handler not found'
-    code = code.replace(send, "try { const f = document.querySelector('form.cform'); if (f) fetch(location.pathname, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)).toString() }).catch(() => {}); } catch (e) {}\n        " + send, 1)
+    code = code.replace(send, SEND_JS, 1)
+    sent_line = 'sent: !!this.state.sent,'
+    assert sent_line in code, 'sent value not found'
+    code = code.replace(sent_line, sent_line + "\n      sentTo: this.state.sentTo || '',", 1)
     return body, code
+
+
+# what the form does once the fields are filled: check the address, post to Netlify Forms (on the page itself,
+# '/' is redirected by language), show the thanks with the address; "fix" brings the form back filled in
+SEND_JS = """        const go = () => {
+          const f = document.querySelector('form.cform');
+          const keep = {};
+          ['f-name', 'f-mail', 'f-type', 'f-src', 'f-msg'].forEach((id) => { const el = document.getElementById(id); if (el) keep[id] = el.value; });
+          this._lastForm = keep;
+          try { if (f) fetch(location.pathname, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)).toString() }).catch(() => {}); } catch (e) {}
+          this.setState({ sent: true, err: false, sentTo: mail });
+        };
+        const mc = window.CHRLS_MAIL;
+        if (!mc) { go(); return; }
+        if (this._checking) return;
+        this._checking = true;
+        mc.check(mail).then((ok) => { this._checking = false; if (ok) go(); }, () => { this._checking = false; go(); });
+      },
+      again: () => this.setState({ sent: false, err: false }),
+      fix: () => {
+        const keep = this._lastForm || {};
+        this.setState({ sent: false, err: false });
+        setTimeout(() => {
+          Object.keys(keep).forEach((id) => { const el = document.getElementById(id); if (el) el.value = keep[id]; });
+          const m = document.getElementById('f-mail');
+          if (m) { m.focus(); try { m.select(); } catch (e) {} }
+        }, 90);
+      },"""
+
+MAILTXT = {
+    'fr': {'did': 'Vouliez-vous dire ', 'q': ' ?',
+           'keep': ' Si votre adresse est correcte, cliquez à nouveau sur « Envoyer le message ».',
+           'nomx': 'Le domaine « %s » ne semble pas recevoir d’e-mails. Vérifiez votre adresse.',
+           'copy': 'Vous recevrez une copie de votre message à l’adresse', 'wrong': 'Ce n’est pas la bonne adresse ?'},
+    'en': {'did': 'Did you mean ', 'q': '?',
+           'keep': ' If your address is correct, click “Send message” again.',
+           'nomx': 'The domain “%s” doesn’t seem to receive email. Please check your address.',
+           'copy': 'You’ll receive a copy of your message at', 'wrong': 'Wrong address?'},
+    'nl': {'did': 'Bedoelde u ', 'q': '?',
+           'keep': ' Klopt uw adres, klik dan nogmaals op ‘Bericht versturen’.',
+           'nomx': 'Het domein ‘%s’ lijkt geen e-mails te ontvangen. Controleer uw adres.',
+           'copy': 'U ontvangt een kopie van uw bericht op', 'wrong': 'Verkeerd adres?'},
+}
+MAIL_CSS = ('.mail-hint{margin:6px 0 0;font-size:13px;line-height:1.45;color:#C2C2C2}.mail-hint[hidden]{display:none}'
+            '.mail-hint.is-warn{color:#EDEDED}'
+            '.mail-sug{padding:0;border:0;background:none;color:var(--acc);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;word-break:break-all}'
+            '.thx-mail{margin:0;font-size:15px;line-height:1.6;color:#959595;max-width:520px;animation:thxUp .7s cubic-bezier(.2,.8,.2,1) .85s both}'
+            '.thx-mail b{color:#EDEDED;font-weight:500;word-break:break-all}'
+            '.thx-fix{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}'
+            '.thx-fix:hover{color:#FFFFFF}'
+            '@media (prefers-reduced-motion:reduce){.thx-mail{animation:none}}')
+
+
+def mail_script(L):
+    js = (HERE / 'mailcheck.js').read_text()
+    return '<script>' + js.replace('__MAILTXT__', json.dumps({k: MAILTXT[L][k] for k in ('did', 'q', 'keep', 'nomx')}, ensure_ascii=False)) + '</script>'
 
 
 def prepare():
@@ -208,6 +276,7 @@ def prepare():
         if name.startswith('V3-'):
             body, code = patch_home(body, code, L)
             helmet += '\n<style>.contact-zone{margin:-12px 0 0;max-width:380px;color:#959595;font-size:14px;line-height:1.55}@media (max-width:760px){.contact-zone{order:4;width:100%;max-width:none;margin:18px 0 0;text-align:center;font-size:13px}}</style>'
+            helmet += f'\n<style>{MAIL_CSS}</style>\n' + mail_script(L)
         url = page_url(name)
         path = BUILD / (url.lstrip('/') + ('' if url.endswith('.html') else 'index.html'))
         path.parent.mkdir(parents=True, exist_ok=True)

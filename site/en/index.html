@@ -351,7 +351,7 @@ a.next.next-card:hover .next-t{color:#FFFFFF}
 @media (prefers-reduced-motion:reduce){.thanks,.thx-t,.thx-p,.thx-again,.thx-ic,.form-err{animation:none}.thx-ring,.thx-check{animation:none;stroke-dashoffset:0}}
 
 /* ===== WORK — title in negative inside the glow ===== */
-.work-sec{--pt:clamp(320px,32vw,500px);position:relative;isolation:isolate;overflow:clip;padding:var(--pt) 0 clamp(80px,9vw,140px)}
+.work-sec{--pt:clamp(150px,16vw,250px);position:relative;isolation:isolate;overflow:clip;padding:var(--pt) 0 clamp(80px,9vw,140px)}
 .work-sec>*:not(.glow){position:relative;z-index:1}
 .work-neg{margin:0 0 clamp(28px,3.5vw,52px);padding:0 clamp(20px,4vw,56px);font-size:clamp(110px,19vw,330px);line-height:.8;color:#FFFFFF;mix-blend-mode:difference;text-shadow:none !important}
 @supports (animation-timeline: view()){
@@ -450,6 +450,142 @@ a.next.next-card:hover .next-t{color:#FFFFFF}
 </style>
 
 <style>.contact-zone{margin:-12px 0 0;max-width:380px;color:#959595;font-size:14px;line-height:1.55}@media (max-width:760px){.contact-zone{order:4;width:100%;max-width:none;margin:18px 0 0;text-align:center;font-size:13px}}</style>
+<style>.mail-hint{margin:6px 0 0;font-size:13px;line-height:1.45;color:#C2C2C2}.mail-hint[hidden]{display:none}.mail-hint.is-warn{color:#EDEDED}.mail-sug{padding:0;border:0;background:none;color:var(--acc);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;word-break:break-all}.thx-mail{margin:0;font-size:15px;line-height:1.6;color:#959595;max-width:520px;animation:thxUp .7s cubic-bezier(.2,.8,.2,1) .85s both}.thx-mail b{color:#EDEDED;font-weight:500;word-break:break-all}.thx-fix{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.thx-fix:hover{color:#FFFFFF}@media (prefers-reduced-motion:reduce){.thx-mail{animation:none}}</style>
+<script>/* CHRLS Production, contact form: catches mistakes in the e-mail address before the message is sent.
+   1. a misspelled common provider (gmai.com -> gmail.com, hotmial.be -> hotmail.be, gmail.con -> gmail.com...)
+   2. a domain that cannot receive mail, asked to /.netlify/functions/check-email (the domain only, never the address)
+   A visitor whose address really is unusual clicks Send a second time and the message goes through. */
+(function () {
+  var T = {"did": "Did you mean ", "q": "?", "keep": " If your address is correct, click “Send message” again.", "nomx": "The domain “%s” doesn’t seem to receive email. Please check your address."};
+  var KNOWN = ['gmail.com', 'googlemail.com', 'hotmail.com', 'hotmail.be', 'hotmail.fr', 'hotmail.nl', 'hotmail.de', 'hotmail.co.uk',
+    'hotmail.it', 'hotmail.es', 'outlook.com', 'outlook.be', 'outlook.fr', 'outlook.de', 'live.com', 'live.be', 'live.fr', 'live.nl',
+    'live.de', 'live.co.uk', 'msn.com', 'yahoo.com', 'yahoo.fr', 'yahoo.de', 'yahoo.co.uk', 'yahoo.es', 'yahoo.it', 'ymail.com',
+    'icloud.com', 'me.com', 'mac.com', 'skynet.be', 'telenet.be', 'proximus.be', 'scarlet.be', 'voo.be', 'orange.be', 'orange.fr',
+    'free.fr', 'sfr.fr', 'laposte.net', 'wanadoo.fr', 'neuf.fr', 'bbox.fr', 'gmx.com', 'gmx.fr', 'gmx.de', 'gmx.net', 'web.de',
+    't-online.de', 'ziggo.nl', 'kpnmail.nl', 'planet.nl', 'home.nl', 'xs4all.nl', 'hetnet.nl', 'telfort.nl', 'protonmail.com',
+    'proton.me', 'pm.me', 'aol.com', 'aol.fr', 'tutanota.com', 'zoho.com', 'mail.com'];
+  var SET = {};
+  KNOWN.forEach(function (d) { SET[d] = 1; });
+  var ONLYCOM = { gmail: 1, googlemail: 1, icloud: 1, protonmail: 1, ymail: 1, msn: 1 };
+  var TLDFIX = { con: 'com', cmo: 'com', cpm: 'com', comm: 'com', ocm: 'com', vom: 'com', xom: 'com', cim: 'com', clm: 'com',
+    cm: 'com', om: 'com', nte: 'net', ner: 'net', bee: 'be', ber: 'be', frr: 'fr' };
+  var RX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  // edit distance, where two swapped neighbouring letters count as one mistake
+  function dist(a, b) {
+    var m = a.length, n = b.length, d = [], i, j;
+    if (Math.abs(m - n) > 2) return 9;
+    for (i = 0; i <= m; i++) d[i] = [i];
+    for (j = 0; j <= n; j++) d[0][j] = j;
+    for (i = 1; i <= m; i++) {
+      for (j = 1; j <= n; j++) {
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+    return d[m][n];
+  }
+
+  function suggest(dom) {
+    dom = String(dom || '').toLowerCase();
+    if (!dom || SET[dom]) return null;
+    var k = dom.lastIndexOf('.');
+    if (k < 1) return null;
+    var sld = dom.slice(0, k), tld = dom.slice(k + 1), fixed = TLDFIX[tld];
+    if (fixed) tld = fixed;
+    if (ONLYCOM[sld] && tld !== 'com') return sld + '.com';
+    var best = null, bd = 9;
+    KNOWN.forEach(function (c) {
+      var p = c.lastIndexOf('.'), cs = c.slice(0, p);
+      if (c.slice(p + 1) !== tld) return;
+      var dd = dist(sld, cs);
+      if (dd <= (cs.length >= 6 ? 2 : 1) && dd < bd) { bd = dd; best = c; }
+    });
+    if (best && best !== dom) return best;
+    return fixed ? sld + '.' + tld : null;
+  }
+
+  var answers = {};
+  function canReceive(dom) {
+    if (SET[dom]) return Promise.resolve(true);
+    if (answers[dom] !== undefined) return Promise.resolve(answers[dom]);
+    if (!window.fetch) return Promise.resolve(true);
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 3500);
+    return fetch('/.netlify/functions/check-email?d=' + encodeURIComponent(dom), ctl ? { signal: ctl.signal } : {})
+      .then(function (r) { return r.ok ? r.json() : { ok: true }; })
+      .then(function (j) { clearTimeout(timer); var ok = !(j && j.ok === false); answers[dom] = ok; return ok; },
+        function () { clearTimeout(timer); return true; });
+  }
+
+  function hintBox() {
+    var m = document.getElementById('f-mail');
+    return m && m.parentNode ? m.parentNode.querySelector('.mail-hint') : null;
+  }
+  function clear() {
+    var b = hintBox();
+    if (b) { b.hidden = true; b.textContent = ''; b.className = 'mail-hint'; }
+  }
+  function say(parts, warn) {
+    var b = hintBox();
+    if (!b) return;
+    b.textContent = '';
+    parts.forEach(function (p) {
+      if (typeof p === 'string') { b.appendChild(document.createTextNode(p)); return; }
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mail-sug';
+      btn.textContent = p.sug;
+      btn.addEventListener('click', function () {
+        var m = document.getElementById('f-mail');
+        if (m) { m.value = p.sug; m.focus(); }
+        clear();
+      });
+      b.appendChild(btn);
+    });
+    b.className = 'mail-hint' + (warn ? ' is-warn' : '');
+    b.hidden = false;
+    if (warn && b.scrollIntoView) { try { b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }
+  }
+  function parts(mail) {
+    var at = mail.lastIndexOf('@');
+    return [mail.slice(0, at), mail.slice(at + 1).toLowerCase()];
+  }
+  function hintFor(mail, blocking) {
+    var p = parts(mail), s = suggest(p[1]);
+    if (!s) return false;
+    say([T.did, { sug: p[0] + '@' + s }, T.q].concat(blocking ? [T.keep] : []), blocking);
+    return true;
+  }
+
+  var kept = {};
+  function check(mail) {
+    mail = String(mail || '').trim();
+    var key = mail.toLowerCase();
+    if (kept[key] || !RX.test(mail)) return Promise.resolve(true);
+    if (hintFor(mail, true)) { kept[key] = 1; return Promise.resolve(false); }
+    var dom = parts(mail)[1];
+    return canReceive(dom).then(function (ok) {
+      if (ok) { clear(); return true; }
+      kept[key] = 1;
+      say([T.nomx.replace('%s', dom), T.keep], true);
+      return false;
+    });
+  }
+
+  document.addEventListener('focusout', function (e) {
+    var t = e.target;
+    if (!t || t.id !== 'f-mail') return;
+    var v = String(t.value || '').trim();
+    if (RX.test(v) && !kept[v.toLowerCase()]) { if (!hintFor(v, false)) clear(); }
+  }, true);
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'f-mail') clear();
+  }, true);
+
+  window.CHRLS_MAIL = { check: check, suggest: suggest };
+})();
+</script>
 </head>
 <body>
 
@@ -641,7 +777,7 @@ a.next.next-card:hover .next-t{color:#FFFFFF}
       <!--dc:if:2:1-->
       <form class="cform" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field"><input type="hidden" name="form-name" value="contact"><input type="hidden" name="langue" value="en"><p class="vh" aria-hidden="true"><label>Ne pas remplir <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
         <div class="field"><label for="f-name" class="cap">Full name</label><input id="f-name" name="nom" type="text" autocomplete="name" enterkeyhint="next"></div>
-        <div class="field"><label for="f-mail" class="cap">Email</label><input id="f-mail" name="email" type="email" inputmode="email" autocomplete="email" enterkeyhint="next"></div>
+        <div class="field"><label for="f-mail" class="cap">Email</label><input id="f-mail" name="email" type="email" inputmode="email" autocomplete="email" enterkeyhint="next"><p class="mail-hint" aria-live="polite" hidden=""></p></div>
         <div class="field"><label for="f-type" class="cap">Type of project</label><select id="f-type" name="type"><option value="">Select a category</option><option>Music</option><option>Multicam</option><option>Sports</option><option>Motorsports</option><option>Building &amp; Landscaping</option><option>Real Estate</option><option>Hospitality &amp; Food</option><option>Corporate</option><option>Other Projects</option><option>Personal Projects</option><option>Other</option></select></div>
         <div class="field"><label for="f-src" class="cap">How did you hear about me?</label><select id="f-src" name="source"><option value="">Select an option</option><option>Instagram</option><option>LinkedIn</option><option>Word of mouth</option><option>Google search</option><option>At an event</option><option>Other</option></select></div>
         <div class="field field-msg"><label for="f-msg" class="cap">Message</label><textarea id="f-msg" name="message" rows="4" placeholder="Date, location, what you have in mind…"></textarea></div>
@@ -674,6 +810,7 @@ a.next.next-card:hover .next-t{color:#FFFFFF}
         <svg class="thx-ic" width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle class="thx-ring" cx="48" cy="48" r="44" fill="none" stroke="var(--acc)" stroke-width="3"></circle><path class="thx-check" d="M30 49l12 12 25-26" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
         <h3 class="bebas thx-t">Thanks for your message!</h3>
         <p class="thx-p">I’ll get back to you as soon as possible.</p>
+        <p class="thx-mail">You’ll receive a copy of your message at <b>{{sentTo}}</b>. <button type="button" class="thx-fix" onclick="{{fix}}">Wrong address?</button></p>
         <button type="button" class="lnk thx-again" onclick="{{again}}">Send another message</button>
       </div>
       </sc-if></template>
@@ -681,7 +818,7 @@ a.next.next-card:hover .next-t{color:#FFFFFF}
 <template data-dc-b="2"><sc-if value="{{notSent}}" hint-placeholder-val="{{ true }}">
       <form class="cform" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field"><input type="hidden" name="form-name" value="contact"><input type="hidden" name="langue" value="en"><p class="vh" aria-hidden="true"><label>Ne pas remplir <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
         <div class="field"><label for="f-name" class="cap">Full name</label><input id="f-name" name="nom" type="text" autocomplete="name" enterkeyhint="next"></div>
-        <div class="field"><label for="f-mail" class="cap">Email</label><input id="f-mail" name="email" type="email" inputmode="email" autocomplete="email" enterkeyhint="next"></div>
+        <div class="field"><label for="f-mail" class="cap">Email</label><input id="f-mail" name="email" type="email" inputmode="email" autocomplete="email" enterkeyhint="next"><p class="mail-hint" aria-live="polite" hidden=""></p></div>
         <div class="field"><label for="f-type" class="cap">Type of project</label><select id="f-type" name="type"><option value="">Select a category</option><option>Music</option><option>Multicam</option><option>Sports</option><option>Motorsports</option><option>Building &amp; Landscaping</option><option>Real Estate</option><option>Hospitality &amp; Food</option><option>Corporate</option><option>Other Projects</option><option>Personal Projects</option><option>Other</option></select></div>
         <div class="field"><label for="f-src" class="cap">How did you hear about me?</label><select id="f-src" name="source"><option value="">Select an option</option><option>Instagram</option><option>LinkedIn</option><option>Word of mouth</option><option>Google search</option><option>At an event</option><option>Other</option></select></div>
         <div class="field field-msg"><label for="f-msg" class="cap">Message</label><textarea id="f-msg" name="message" rows="4" placeholder="Date, location, what you have in mind…"></textarea></div>
@@ -1193,16 +1330,37 @@ html.egg-drone-up #top{transform:perspective(1600px) rotateX(26deg) scale(.4);fi
       navCls: this.state.navHidden ? 'nav-hide' : '',
       cgCls: this.state.cg || '',
       sent: !!this.state.sent,
+      sentTo: this.state.sentTo || '',
       notSent: !this.state.sent,
       err: !!this.state.err,
       send: () => {
         const v = (id) => { const el = document.getElementById(id); return el ? (el.value || '').trim() : ''; };
         const name = v('f-name'), mail = v('f-mail');
         if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { this.setState({ err: true }); return; }
-        try { const f = document.querySelector('form.cform'); if (f) fetch(location.pathname, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)).toString() }).catch(() => {}); } catch (e) {}
-        this.setState({ sent: true, err: false });
+        const go = () => {
+          const f = document.querySelector('form.cform');
+          const keep = {};
+          ['f-name', 'f-mail', 'f-type', 'f-src', 'f-msg'].forEach((id) => { const el = document.getElementById(id); if (el) keep[id] = el.value; });
+          this._lastForm = keep;
+          try { if (f) fetch(location.pathname, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)).toString() }).catch(() => {}); } catch (e) {}
+          this.setState({ sent: true, err: false, sentTo: mail });
+        };
+        const mc = window.CHRLS_MAIL;
+        if (!mc) { go(); return; }
+        if (this._checking) return;
+        this._checking = true;
+        mc.check(mail).then((ok) => { this._checking = false; if (ok) go(); }, () => { this._checking = false; go(); });
       },
       again: () => this.setState({ sent: false, err: false }),
+      fix: () => {
+        const keep = this._lastForm || {};
+        this.setState({ sent: false, err: false });
+        setTimeout(() => {
+          Object.keys(keep).forEach((id) => { const el = document.getElementById(id); if (el) el.value = keep[id]; });
+          const m = document.getElementById('f-mail');
+          if (m) { m.focus(); try { m.select(); } catch (e) {} }
+        }, 90);
+      },
     };
   }
 }
