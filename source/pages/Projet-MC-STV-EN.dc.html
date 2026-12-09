@@ -28,6 +28,7 @@ a{color:#EDEDED;text-decoration:none}a:hover{color:#FFFFFF}
 /* NAV — gradient blur bar, items fade out in blur when scrolling down */
 .nav-wrap{position:fixed;top:0;left:0;right:0;z-index:50;opacity:0;animation:fadeIn .8s ease var(--d) forwards}
 .nav{position:relative;isolation:isolate;display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:76px;padding:16px clamp(20px,4vw,56px)}
+@media (min-width:761px){.nav{display:grid;grid-template-columns:1fr auto 1fr}.nav>.navl{justify-self:start}.nav>.bebas{justify-self:center}.nav>.nav-item:last-child{justify-self:end}}
 .nav-blur{position:absolute;left:0;right:0;top:0;height:150px;z-index:-1;pointer-events:none;opacity:1}
 .nav-blur span{position:absolute;inset:0}
 .nb0{background:linear-gradient(180deg,rgba(10,10,11,.6) 0%,rgba(10,10,11,.25) 55%,rgba(10,10,11,0) 100%)}

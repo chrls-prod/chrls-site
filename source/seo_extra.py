@@ -144,8 +144,12 @@ class Lastmod:
         self.data = json.load(open(path)) if path.exists() else {}
         self.today = datetime.date.today().isoformat()
 
+    # Style and scripts are left out of the fingerprint: a design tweak is not new content for Google.
+    # Text, links, pictures and structured data (JSON-LD) still count.
+    NOISE = re.compile(r'<style\b[^>]*>.*?</style>|<script\b(?![^>]*application/ld\+json)[^>]*>.*?</script>|\sstyle="[^"]*"', re.S | re.I)
+
     def stamp(self, url, text):
-        h = hashlib.sha256(text.encode()).hexdigest()[:16]
+        h = hashlib.sha256(self.NOISE.sub('', text).encode()).hexdigest()[:16]
         old = self.data.get(url)
         if not old or old[0] != h:
             self.data[url] = [h, self.today]
