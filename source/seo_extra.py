@@ -32,11 +32,20 @@ FACADE_CSS = (
     '.bv-fac:hover .bv-pl{transform:scale(1.08);background:#8C8C8C}'
     '.bv-fac:focus-visible{outline:2px solid #fff;outline-offset:-4px}'
 )
+# Bunny's player will not lay out narrower than 200 px (Plyr min-width). In a narrower box (two videos side by
+# side on a phone) it overflows: the picture sits off-centre, with a black strip on the left and its right edge cut.
+# So in such a box the player keeps 200 px and is scaled down to fit the box exactly.
 FACADE_JS = (
+    "(function(){var M=200;"
+    "function fit(f){var p=f.parentNode;if(!p)return;var c=getComputedStyle(p),w=parseFloat(c.width),h=parseFloat(c.height),s=f.style;"
+    "if(w&&w<M){var k=w/M;s.width=M+'px';s.height=(h/k)+'px';s.transform='scale('+k+')';s.transformOrigin='0 0'}"
+    "else{s.width=s.height=s.transform=s.transformOrigin=''}}"
     "document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('.bv-fac'):null;if(!b)return;"
     "var f=document.createElement('iframe');f.src=b.getAttribute('data-src');f.title=b.getAttribute('data-title')||'';"
     "f.setAttribute('allow','accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture');f.setAttribute('allowfullscreen','');"
-    "b.parentNode.replaceChild(f,b);try{f.focus()}catch(x){}});"
+    "b.parentNode.replaceChild(f,b);fit(f);try{f.focus()}catch(x){}});"
+    "var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function(){"
+    "var l=document.querySelectorAll('.bv-box iframe');for(var i=0;i<l.length;i++)fit(l[i])},150)})})();"
 )
 IFRAME = re.compile(r'<iframe src="https://iframe\.mediadelivery\.net/embed/' + LIB + r'/([0-9a-f-]{36})\?[^"]*"([^>]*)></iframe>')
 
