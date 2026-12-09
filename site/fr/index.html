@@ -1199,7 +1199,7 @@ html.egg-drone-up #top{transform:perspective(1600px) rotateX(26deg) scale(.4);fi
         const v = (id) => { const el = document.getElementById(id); return el ? (el.value || '').trim() : ''; };
         const name = v('f-name'), mail = v('f-mail');
         if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { this.setState({ err: true }); return; }
-        try { const f = document.querySelector('form.cform'); if (f) fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)).toString() }).catch(() => {}); } catch (e) {}
+        try { const f = document.querySelector('form.cform'); if (f) fetch(location.pathname, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)).toString() }).catch(() => {}); } catch (e) {}
         this.setState({ sent: true, err: false });
       },
       again: () => this.setState({ sent: false, err: false }),

@@ -187,7 +187,7 @@ def patch_home(body, code, L):
         body = re.sub(r'(<video class="hero-vid"[^>]*>)', lambda v: v.group(1) + f'<source src="{m.group(1)}" type="video/mp4" media="(min-width: 801px)"><source src="{AMAP["__hero_small__"]}" type="video/mp4">', body, count=1)
     send = "this.setState({ sent: true, err: false });"
     assert send in code, 'send handler not found'
-    code = code.replace(send, "try { const f = document.querySelector('form.cform'); if (f) fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)).toString() }).catch(() => {}); } catch (e) {}\n        " + send, 1)
+    code = code.replace(send, "try { const f = document.querySelector('form.cform'); if (f) fetch(location.pathname, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)).toString() }).catch(() => {}); } catch (e) {}\n        " + send, 1)
     return body, code
 
 
