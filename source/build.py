@@ -89,16 +89,20 @@ def build_assets():
             stem = f'{parent}-{stem}'
         h = short(src)
         if src.suffix.lower() == '.mp4':
-            # the home video: a lighter encode, plus a smaller one for phones
+            # the home video: a lighter encode, a cropped upright one for phones held upright, a small one for the rest
             hv = CFG['hero_video']
             names = {}
-            for k in ('big', 'small'):
+            for k in ('big', 'small', 'portrait'):
+                if k not in hv:
+                    continue
                 p = Path(hv[k])
                 o = dst / 'video' / f'{p.stem}-{short(p)}.mp4'
                 shutil.copyfile(p, o)
                 names[k] = f'/assets/video/{o.name}'
             amap[f'/_blob/{bid}'] = names['big']
             amap['__hero_small__'] = names['small']
+            if 'portrait' in names:
+                amap['__hero_portrait__'] = names['portrait']
             continue
         base = f'{stem}-{h}'
         while base in taken:
@@ -180,11 +184,11 @@ def patch_home(body, code, L):
                         '<p class="vh" aria-hidden="true"><label>Ne pas remplir <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>', 1)
     for fid, nm in (('f-name', 'nom'), ('f-mail', 'email'), ('f-type', 'type'), ('f-src', 'source'), ('f-msg', 'message')):
         body = re.sub(rf'(<(?:input|select|textarea) id="{fid}")', rf'\1 name="{nm}"', body, count=1)
-    # the home video: phones get the lighter file
+    # the home video: wide screens get 1080p, phones held upright a sharp upright crop, other small screens 720p
     m = re.search(r'<video class="hero-vid" src="([^"]+)"', body)
     if m and '__hero_small__' in AMAP:
         body = body.replace(m.group(0), '<video class="hero-vid"', 1)
-        body = re.sub(r'(<video class="hero-vid"[^>]*>)', lambda v: v.group(1) + f'<source src="{m.group(1)}" type="video/mp4" media="(min-width: 801px)"><source src="{AMAP["__hero_small__"]}" type="video/mp4">', body, count=1)
+        body = re.sub(r'(<video class="hero-vid"[^>]*>)', lambda v: v.group(1) + f'<source src="{m.group(1)}" type="video/mp4" media="(min-width: 801px)">' + (f'<source src="{AMAP["__hero_portrait__"]}" type="video/mp4" media="(orientation: portrait)">' if '__hero_portrait__' in AMAP else '') + f'<source src="{AMAP["__hero_small__"]}" type="video/mp4">', body, count=1)
     # the e-mail address is checked before sending (mailcheck.js), and repeated in the thank-you message
     mt = MAILTXT[L]
     mail_input = re.search(r'<input id="f-mail"[^>]*>', body)

@@ -36,7 +36,8 @@
  },
  "hero_video": {
   "big": "/tmp/site_build/vid/hero-1080.mp4",
-  "small": "/tmp/site_build/vid/hero-720.mp4"
+  "small": "/tmp/site_build/vid/hero-720.mp4",
+  "portrait": "/tmp/site_build/vid/hero-portrait.mp4"
  },
  "_note": "Paths on the machine that ran the last build. pages_dir: the canvas pages (*.dc.html); assets_map: blob id -> original file."
 }

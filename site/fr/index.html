@@ -351,8 +351,13 @@ a.next.next-card:hover .next-t{color:#FFFFFF}
 @media (prefers-reduced-motion:reduce){.thanks,.thx-t,.thx-p,.thx-again,.thx-ic,.form-err{animation:none}.thx-ring,.thx-check{animation:none;stroke-dashoffset:0}}
 
 /* ===== WORK — title in negative inside the glow ===== */
-.work-sec{--pt:clamp(60px,6vw,100px);position:relative;isolation:isolate;overflow:clip;padding:var(--pt) 0 clamp(80px,9vw,140px)}
+.work-sec{--pt:clamp(90px,9vw,150px);position:relative;isolation:isolate;overflow:clip;padding:var(--pt) 0 clamp(80px,9vw,140px)}
 .work-sec>*:not(.glow){position:relative;z-index:1}
+/* the light fades in from the black above it (no hard edge, grain included) */
+.work-sec>.glow{-webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.03) calc(var(--pt)*.1),rgba(0,0,0,.1) calc(var(--pt)*.2),rgba(0,0,0,.22) calc(var(--pt)*.3),rgba(0,0,0,.37) calc(var(--pt)*.4),rgba(0,0,0,.53) calc(var(--pt)*.5),rgba(0,0,0,.68) calc(var(--pt)*.6),rgba(0,0,0,.81) calc(var(--pt)*.7),rgba(0,0,0,.91) calc(var(--pt)*.8),rgba(0,0,0,.97) calc(var(--pt)*.9),#000 var(--pt));mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.03) calc(var(--pt)*.1),rgba(0,0,0,.1) calc(var(--pt)*.2),rgba(0,0,0,.22) calc(var(--pt)*.3),rgba(0,0,0,.37) calc(var(--pt)*.4),rgba(0,0,0,.53) calc(var(--pt)*.5),rgba(0,0,0,.68) calc(var(--pt)*.6),rgba(0,0,0,.81) calc(var(--pt)*.7),rgba(0,0,0,.91) calc(var(--pt)*.8),rgba(0,0,0,.97) calc(var(--pt)*.9),#000 var(--pt))}
+/* the CHRLS logo brings you back to the top */
+.logo-c .lg-word{pointer-events:auto;cursor:pointer}
+.nav-top{position:absolute;left:50%;top:50%;z-index:2;width:min(110px,22vw);height:52px;transform:translate(-50%,-50%);border-radius:12px}.nav-top:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .work-neg{margin:0 0 clamp(28px,3.5vw,52px);padding:0 clamp(20px,4vw,56px);font-size:clamp(110px,19vw,330px);line-height:.8;color:#FFFFFF;mix-blend-mode:difference;text-shadow:none !important}
 @supports (animation-timeline: view()){
   .work-neg{animation:negIn linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
@@ -602,6 +607,7 @@ a.next.next-card:hover .next-t{color:#FFFFFF}
 
 <div class="nav-wrap"><header class="nav " data-dc="{&quot;a&quot;:{&quot;class&quot;:&quot;nav {{navCls}}&quot;}}">
   <span class="nav-blur" aria-hidden="true"><span class="nb0"></span><span class="nb1"></span><span class="nb2"></span><span class="nb3"></span></span>
+  <a href="#top" class="nav-top" aria-label="Retour en haut"></a>
   <nav class="nav-links nav-item" aria-label="Navigation principale" style="display: flex; gap: 32px">
     <a href="#work" class="navl"><span class="roll"><span data-t="Projets">Projets</span></span></a>
     <a href="#story" class="navl"><span class="roll"><span data-t="À propos">À propos</span></span></a>
@@ -621,7 +627,7 @@ a.next.next-card:hover .next-t{color:#FFFFFF}
 </h1>
 
 <section class="hero" aria-label="Showreel">
-  <div class="hero-media"><video class="hero-vid" poster="/assets/img/hero2-hero-poster-cd93db4b.webp" autoplay="" muted="" loop="" playsinline="" preload="auto" aria-hidden="true" style="width: 100%; height: 100%; object-fit: cover; display: block"><source src="/assets/video/hero-1080-c7f6aca4.mp4" type="video/mp4" media="(min-width: 801px)"><source src="/assets/video/hero-720-9ab9770d.mp4" type="video/mp4"></video></div>
+  <div class="hero-media"><video class="hero-vid" poster="/assets/img/hero2-hero-poster-cd93db4b.webp" autoplay="" muted="" loop="" playsinline="" preload="auto" aria-hidden="true" style="width: 100%; height: 100%; object-fit: cover; display: block"><source src="/assets/video/hero-1080-c7f6aca4.mp4" type="video/mp4" media="(min-width: 801px)"><source src="/assets/video/hero-portrait-8f1e9416.mp4" type="video/mp4" media="(orientation: portrait)"><source src="/assets/video/hero-720-9ab9770d.mp4" type="video/mp4"></video></div>
   <div class="hero-grad"></div>
 </section>
 
@@ -932,6 +938,15 @@ class Component extends DCLogic {
       this._lastY = y;
     };
     window.addEventListener('scroll', this._onScroll, { passive: true });
+    this._onLogo = (e) => {
+      const t = e.target;
+      if (!t || !t.closest || !t.closest('.logo-c .lg-word, .nav-top')) return;
+      e.preventDefault();
+      const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    };
+    document.addEventListener('click', this._onLogo);
     this._onLinkClick = (e) => {
       try {
         const a = e.target && e.target.closest ? e.target.closest('a[href*=".dc.html"]') : null;
