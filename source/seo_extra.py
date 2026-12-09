@@ -1,0 +1,190 @@
+"""Search engines and AI assistants (SEO / GEO) — the extras build.py adds when it finalizes the site:
+
+  facades()        Bunny players become a picture + play button; the player itself loads on the first click
+                   (much lighter pages; the video then starts at once).
+  video_objects()  structured data for each video (Google video results, AI answers).
+  business_graph() richer business description for the home pages (services, area served, founder, networks).
+  Lastmod          the date each page last changed, for the sitemap (only bumped when the page really changes).
+  llms_txt()       a plain summary of the site for AI assistants (https://llmstxt.org).
+  INDEXNOW_KEY     the IndexNow key (public by design): Bing and the other IndexNow engines are told
+                   which pages changed after each publish (netlify/functions/deploy-succeeded.mjs).
+"""
+import datetime, hashlib, html, json, re
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SITE = 'https://chrlsproduction.com'
+LIB = '822183'
+THUMB = 'https://vz-4afc2b74-393.b-cdn.net/{g}/thumbnail.jpg'
+EMBED = f'https://iframe.mediadelivery.net/embed/{LIB}/{{g}}'
+INDEXNOW_KEY = '45e58d813144566115dff70915123f32'
+VIDEOS = json.load(open(HERE / 'videos.json'))   # guid -> [file name, upload date (UTC), ISO duration]
+
+PLAY = {'fr': 'Lire la vidéo', 'en': 'Play the video', 'nl': 'Video afspelen'}
+
+FACADE_CSS = (
+    '.bv-fac{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:#000;cursor:pointer;display:block;overflow:hidden}'
+    '.bv-fac img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s cubic-bezier(.2,.8,.2,1)}'
+    '.bv-fac:hover img{transform:scale(1.03)}'
+    '.bv-pl{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(140,140,140,.85);'
+    'box-shadow:0 6px 24px rgba(0,0,0,.3);transition:transform .3s ease,background .3s ease}'
+    '.bv-pl::after{content:"";position:absolute;left:22px;top:18px;border-style:solid;border-width:10px 0 10px 16px;border-color:transparent transparent transparent #fff}'
+    '.bv-fac:hover .bv-pl{transform:scale(1.08);background:#8C8C8C}'
+    '.bv-fac:focus-visible{outline:2px solid #fff;outline-offset:-4px}'
+)
+FACADE_JS = (
+    "document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('.bv-fac'):null;if(!b)return;"
+    "var f=document.createElement('iframe');f.src=b.getAttribute('data-src');f.title=b.getAttribute('data-title')||'';"
+    "f.setAttribute('allow','accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture');f.setAttribute('allowfullscreen','');"
+    "b.parentNode.replaceChild(f,b);try{f.focus()}catch(x){}});"
+)
+IFRAME = re.compile(r'<iframe src="https://iframe\.mediadelivery\.net/embed/' + LIB + r'/([0-9a-f-]{36})\?[^"]*"([^>]*)></iframe>')
+
+
+def facades(s, L):
+    """Swaps each Bunny player for a lightweight picture + play button. Returns (page, [(guid, title)])."""
+    found = []
+
+    def rep(m):
+        g, rest = m.group(1), m.group(2)
+        t = re.search(r'\btitle="([^"]*)"', rest)
+        title = html.unescape(t.group(1)) if t else ''
+        found.append((g, title))
+        src = EMBED.format(g=g) + '?autoplay=true&amp;loop=false&amp;muted=false&amp;preload=true&amp;responsive=true'
+        label = html.escape(f'{PLAY[L]} : {title}' if L == 'fr' else f'{PLAY[L]}: {title}', quote=True) if title else PLAY[L]
+        return (f'<button type="button" class="bv-fac" data-src="{src}" data-title="{html.escape(title, quote=True)}" aria-label="{label}">'
+                f'<img src="{THUMB.format(g=g)}" alt="" loading="lazy" decoding="async"><span class="bv-pl" aria-hidden="true"></span></button>')
+
+    s = IFRAME.sub(rep, s)
+    if found:
+        s = s.replace('</head>', f'<style>{FACADE_CSS}</style>\n</head>', 1)
+        s = s.replace('</body>', f'<script>{FACADE_JS}</script>\n</body>', 1)
+    return s, found
+
+
+def video_objects(found, project, desc, url):
+    """schema.org VideoObject for each video of a project page (Google needs name, thumbnail and upload date)."""
+    out, seen = [], set()
+    for g, title in found:
+        if g in seen:
+            continue
+        seen.add(g)
+        v = VIDEOS.get(g)
+        if not v:
+            print('  (no video details for', g, '— add it to videos.json)')
+            continue
+        name = project if not title or title.strip().lower() == project.strip().lower() else f'{project} — {title}'
+        out.append({
+            '@type': 'VideoObject', 'name': name, 'description': desc,
+            'thumbnailUrl': [THUMB.format(g=g)], 'uploadDate': v[1] + '+00:00', 'duration': v[2],
+            'embedUrl': EMBED.format(g=g), 'url': SITE + url,
+            'creator': {'@id': SITE + '/#business'}, 'publisher': {'@id': SITE + '/#business'},
+        })
+    return out
+
+
+SERVICES = {
+    'fr': [('Aftermovies de festival', 'Le film souvenir d’un festival ou d’un événement, avec ses temps forts et son public.'),
+           ('Captation multicaméra', 'Le live d’un DJ ou d’un artiste filmé à plusieurs caméras, monté et étalonné.'),
+           ('Vidéos d’entreprise', 'Présentations, interviews et portraits d’équipe.'),
+           ('Vidéos pour les réseaux sociaux', 'Formats courts et verticaux pour Instagram, TikTok et Facebook.'),
+           ('Images de drone', 'Vues aériennes de lieux, d’événements, de chantiers et de paysages.'),
+           ('Reportages photo', 'Sport automobile, événements, coulisses et lieux.')],
+    'en': [('Festival aftermovies', 'The film that sums up a festival or an event, its highlights and its crowd.'),
+           ('Multi-camera recording', 'A DJ or artist’s live set filmed with several cameras, edited and colour graded.'),
+           ('Corporate videos', 'Presentations, interviews and team portraits.'),
+           ('Social media videos', 'Short vertical formats for Instagram, TikTok and Facebook.'),
+           ('Drone footage', 'Aerial views of venues, events, building sites and landscapes.'),
+           ('Photo reportage', 'Motorsport, events, behind the scenes and venues.')],
+    'nl': [('Aftermovies van festivals', 'De film die een festival of evenement samenvat, met de hoogtepunten en het publiek.'),
+           ('Multicamera-opnames', 'De liveset van een dj of artiest, gefilmd met meerdere camera’s, gemonteerd en kleurgecorrigeerd.'),
+           ('Bedrijfsvideo’s', 'Presentaties, interviews en teamportretten.'),
+           ('Video’s voor sociale media', 'Korte verticale formaten voor Instagram, TikTok en Facebook.'),
+           ('Dronebeelden', 'Luchtbeelden van locaties, evenementen, werven en landschappen.'),
+           ('Fotoreportages', 'Motorsport, evenementen, achter de schermen en locaties.')],
+}
+SAME_AS = ['https://www.instagram.com/chrls.prod/', 'https://www.youtube.com/@CHRLS.PRODUCTION',
+           'https://www.linkedin.com/in/dario-charles-692b383a6/']
+JOB = {'fr': 'Vidéaste et pilote de drone', 'en': 'Videographer and drone pilot', 'nl': 'Videograaf en dronepiloot'}
+REGION = {'fr': 'Hainaut', 'en': 'Hainaut', 'nl': 'Henegouwen'}
+COUNTRY = {'fr': 'Belgique', 'en': 'Belgium', 'nl': 'België'}
+INLANG = {'fr': 'fr-BE', 'en': 'en', 'nl': 'nl-BE'}
+SLOGAN = {'fr': 'Des images qui marquent, des vidéos qui font parler de vous.',
+          'en': 'Images that leave a mark, videos that get people talking about you.',
+          'nl': 'Beelden die bijblijven, video’s die mensen over u doen praten.'}
+
+
+def business_graph(L, url, desc, og, slogan=None):
+    """Home pages: the business, its services, area served and founder, plus the website itself."""
+    biz = {
+        '@type': 'ProfessionalService', '@id': SITE + '/#business', 'name': 'CHRLS Production',
+        'url': SITE + url, 'image': SITE + og, 'logo': SITE + '/icon-512.png', 'description': desc,
+        'slogan': slogan or SLOGAN[L], 'foundingDate': '2025-10',
+        'founder': {'@type': 'Person', '@id': SITE + '/#founder', 'name': 'Dario Charles', 'jobTitle': JOB[L],
+                    'sameAs': ['https://www.linkedin.com/in/dario-charles-692b383a6/']},
+        'address': {'@type': 'PostalAddress', 'addressRegion': REGION[L], 'addressCountry': 'BE'},
+        'areaServed': [{'@type': 'AdministrativeArea', 'name': REGION[L]}, {'@type': 'Country', 'name': COUNTRY[L]}],
+        'knowsAbout': [n for n, _ in SERVICES[L]],
+        'hasOfferCatalog': {'@type': 'OfferCatalog', 'name': {'fr': 'Services', 'en': 'Services', 'nl': 'Diensten'}[L],
+                            'itemListElement': [{'@type': 'Offer', 'itemOffered': {'@type': 'Service', 'name': n, 'description': d}}
+                                                for n, d in SERVICES[L]]},
+        'sameAs': SAME_AS,
+    }
+    site = {'@type': 'WebSite', '@id': SITE + '/#website', 'name': 'CHRLS Production', 'url': SITE + '/',
+            'inLanguage': INLANG[L], 'publisher': {'@id': SITE + '/#business'}}
+    return {'@context': 'https://schema.org', '@graph': [biz, site]}
+
+
+class Lastmod:
+    """Remembers a fingerprint of every page; the sitemap date only changes when the page itself changes."""
+    def __init__(self, path=HERE / 'lastmod.json'):
+        self.path = path
+        self.data = json.load(open(path)) if path.exists() else {}
+        self.today = datetime.date.today().isoformat()
+
+    def stamp(self, url, text):
+        h = hashlib.sha256(text.encode()).hexdigest()[:16]
+        old = self.data.get(url)
+        if not old or old[0] != h:
+            self.data[url] = [h, self.today]
+        return self.data[url][1]
+
+    def save(self):
+        json.dump(self.data, open(self.path, 'w'), indent=1, sort_keys=True)
+
+
+def llms_txt(projects, cats):
+    """projects: [(cat id, name, url, intro)] in site order; cats: [(id, label)] (French)."""
+    out = [
+        '# CHRLS Production',
+        '',
+        '> Vidéaste et pilote de drone indépendant en Belgique. CHRLS Production réalise des aftermovies de festival, '
+        'des captations multicaméra, des vidéos d’entreprise, des vidéos pour les réseaux sociaux, des images de drone '
+        'et des reportages photo. Basé dans le Hainaut (Charleroi, Mons), il se déplace partout en Belgique et à l’étranger.',
+        '',
+        'Fondateur : Dario Charles. Site en français, en anglais et en néerlandais. '
+        'Les demandes de devis passent par le formulaire de contact de la page d’accueil.',
+        '',
+        '## Pages principales',
+        '',
+        f'- [Accueil]({SITE}/fr/) : présentation, méthode, références et formulaire de contact',
+        f'- [Contact]({SITE}/fr/#contact) : formulaire pour un devis ou une question',
+        f'- [Projets]({SITE}/fr/projets/) : tous les projets, par catégorie',
+        f'- [Mentions légales et confidentialité]({SITE}/fr/mentions-legales/)',
+        '',
+        '## Services',
+        '',
+    ]
+    out += [f'- {n} : {d}' for n, d in SERVICES['fr']]
+    for cid, label in cats:
+        items = [p for p in projects if p[0] == cid]
+        if not items:
+            continue
+        out += ['', f'## Projets — {label}', '']
+        out += [f'- [{name}]({SITE}{url}) : {intro}' for _, name, url, intro in items]
+    out += ['', '## Autres langues', '',
+            f'- English: {SITE}/en/ (projects: {SITE}/en/projects/)',
+            f'- Nederlands: {SITE}/nl/ (projecten: {SITE}/nl/projecten/)',
+            '', '## Réseaux', '']
+    out += [f'- {u}' for u in SAME_AS]
+    return '\n'.join(out) + '\n'

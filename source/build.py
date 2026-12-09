@@ -8,6 +8,7 @@ Steps: 1) prepare: rewrite links/assets, add the form and SEO bits, write preren
 """
 import hashlib, html, json, os, re, shutil, subprocess, sys, threading, http.server, functools
 from pathlib import Path
+import seo_extra
 
 HERE = Path(__file__).resolve().parent
 CFG = json.load(open(HERE / 'config.json'))
@@ -29,6 +30,7 @@ SLUG = {
     'SSS': 'scene-sur-sambre', 'WEC': 'wec-spa-2024',
 }
 SEO = json.load(open(HERE / 'seo.json'))
+IMG_NAMES = json.load(open(HERE / 'img_names.json'))  # blob id -> file name (without hash)
 AMAP = {}
 
 
@@ -81,11 +83,14 @@ def build_assets():
     for bid, first in used.items():
         src = Path(FOUND[bid])
         stem = re.sub(r'[^a-z0-9]+', '-', src.stem.lower()).strip('-')
+        if bid in IMG_NAMES:
+            # a descriptive, keyword-based file name (img_names.json), e.g. 12h-de-spa-ford-vds-racing-03
+            stem = IMG_NAMES[bid]
         if re.fullmatch(r'([0-9a-f]{8}-)?image(-\d+)?', stem) or len(stem) < 3:
             m = re.fullmatch(r'Projet-(.+)-(FR|EN|NL)', first)
             stem = (SLUG.get(m.group(1)) if m else 'chrls') + '-photo'
         parent = re.sub(r'[^a-z0-9]+', '-', src.parent.name.lower()).strip('-')
-        if parent and parent not in ('uploads', 'assets', 'user-data', 'out', 'minia') and not stem.startswith(parent):
+        if bid not in IMG_NAMES and parent and parent not in ('uploads', 'assets', 'user-data', 'out', 'minia') and not stem.startswith(parent):
             stem = f'{parent}-{stem}'
         h = short(src)
         if src.suffix.lower() == '.mp4':
@@ -399,6 +404,7 @@ def finalize():
         by_group.setdefault(alt_group(pinfo['name']), {})[pinfo['lang']] = pinfo['url']
     og_src = CFG['og_sources']
     sitemap = []
+    lastmod = seo_extra.Lastmod()
     for pinfo in man['pages']:
         name, url, L = pinfo['name'], pinfo['url'], pinfo['lang']
         s = (BUILD / (pinfo['file'] + '.pre')).read_text()
@@ -412,11 +418,16 @@ def finalize():
         title, desc, index = seo_for(name, L)
         group = alt_group(name)
         alts = by_group.get(group, {})
+        # Bunny players: a picture + play button, the player loads on the first click
+        s, videos = seo_extra.facades(s, L)
+        # every picture states its size, so the page does not jump while pictures load
+        s = add_dims(s)
         slug = (url.strip('/').replace('/', '-').replace('.html', '') or 'home')
         src_img = og_src.get(group) or og_src['default']
         og = og_image(src_img, slug if group != 'Page-404' else 'default')
         head = [f'<meta name="description" content="{html.escape(desc)}">']
         if index:
+            head.append('<meta name="robots" content="max-image-preview:large, max-snippet:-1, max-video-preview:-1">')
             head.append(f'<link rel="canonical" href="{SITE}{url}">')
             for l2 in LANGS:
                 if l2 in alts:
@@ -444,6 +455,10 @@ def finalize():
             '<meta name="twitter:card" content="summary_large_image">',
         ]
         ld = jsonld(group, L, url, title, desc, og, by_group)
+        if group.startswith('Projet-') and videos:
+            vo = seo_extra.video_objects(videos, SEO['project'][group[len('Projet-'):]][L]['name'], desc, url)
+            if vo:
+                ld = {'@context': 'https://schema.org', '@graph': [{k: v for k, v in ld.items() if k != '@context'}] + vo}
         if ld:
             head.append('<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>')
         s = re.sub(r'<title>.*?</title>', f'<title>{html.escape(title)}</title>', s, count=1, flags=re.S)
@@ -452,8 +467,11 @@ def finalize():
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_text(s)
         if index:
-            sitemap.append((url, alts, group == 'V3'))
+            sitemap.append((url, alts, group == 'V3', lastmod.stamp(url, s)))
     write_sitemap(sitemap)
+    lastmod.save()
+    write_llms()
+    (OUT / f'{seo_extra.INDEXNOW_KEY}.txt').write_text(seo_extra.INDEXNOW_KEY)
     (OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
     (OUT / 'site.webmanifest').write_text(json.dumps({
         'name': 'CHRLS Production', 'short_name': 'CHRLS', 'start_url': '/',
@@ -469,15 +487,7 @@ def jsonld(group, L, url, title, desc, og, by_group):
     home = {'fr': 'Accueil', 'en': 'Home', 'nl': 'Home'}[L]
     plist = {'fr': 'Projets', 'en': 'Projects', 'nl': 'Projecten'}[L]
     if group == 'V3':
-        return {
-            '@context': 'https://schema.org', '@type': 'ProfessionalService', 'name': 'CHRLS Production',
-            'url': SITE + url, 'image': SITE + og, 'logo': SITE + '/icon-512.png', 'description': desc,
-            'founder': {'@type': 'Person', 'name': 'Dario Charles'},
-            'address': {'@type': 'PostalAddress', 'addressRegion': {'fr': 'Hainaut', 'en': 'Hainaut', 'nl': 'Henegouwen'}[L], 'addressCountry': 'BE'},
-            'areaServed': {'@type': 'Country', 'name': {'fr': 'Belgique', 'en': 'Belgium', 'nl': 'België'}[L]},
-            'sameAs': ['https://www.instagram.com/chrls.prod/', 'https://www.youtube.com/@CHRLS.PRODUCTION',
-                       'https://www.linkedin.com/in/dario-charles-692b383a6/'],
-        }
+        return seo_extra.business_graph(L, url, desc, og)
     if group == 'Categorie':
         items = [(home, f'/{L}/'), (plist, url)]
     elif group.startswith('Projet-'):
@@ -488,12 +498,60 @@ def jsonld(group, L, url, title, desc, og, by_group):
         {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': SITE + u} for i, (n, u) in enumerate(items)]}
 
 
+_DIMS = {}
+
+
+def add_dims(s):
+    """Adds width/height (the WebP's own size) to <img> tags of the site's pictures that have none."""
+    from PIL import Image
+
+    def rep(m):
+        tag = m.group(0)
+        # only where the page's own style already sets the drawn size (width plus height auto / 100 %):
+        # logos sized by max-width / max-height keep their natural behaviour
+        if re.search(r'\swidth=', tag) or not re.search(r'style="[^"]*height:\s*(auto|100%)', tag):
+            return tag
+        src = m.group(1)
+        if src not in _DIMS:
+            f = OUT / src.lstrip('/')
+            if not f.exists():
+                return tag
+            with Image.open(f) as im:
+                _DIMS[src] = im.size
+        w, h = _DIMS[src]
+        end = 2 if tag.endswith('/>') else 1
+        return tag[:-end].rstrip() + f' width="{w}" height="{h}"' + tag[-end:]
+    return re.sub(r'<img\s[^>]*?src="(/assets/img/[^"]+)"[^>]*>', rep, s)
+
+
+def write_llms():
+    """llms.txt: a plain summary of the site for AI assistants, projects grouped as on the site (French)."""
+    cat_js = (SRC / 'Categorie-FR.dc.html').read_text()
+    cats = [(c['id'], c['label']) for c in json.loads(re.search(r'const CATS = (\[.*?\]);', cat_js).group(1))]
+    proj = json.loads(re.search(r'const PROJ = (\[.*?\]);', cat_js, re.S).group(1))
+    items = []
+    for p in proj:
+        code = re.fullmatch(r'Projet-(.+)-FR\.dc\.html', p['href']).group(1)
+        text = (SRC / p['href']).read_text()
+        body = text[text.index('</helmet>'):text.index('</x-dc>')]
+        body = re.sub(r'<(script|style|svg|template)[^>]*>.*?</\1>', '', body, flags=re.S)
+        intro = ''
+        for m in re.finditer(r'<p\b[^>]*>(.*?)</p>', body, re.S):
+            t = html.unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', m.group(1)))).strip()
+            if len(t) > 60:
+                intro = t
+                break
+        items.append((p['cat'], SEO['project'][code]['fr']['name'], page_url(f'Projet-{code}-FR'), intro or SEO['project'][code]['fr']['desc']))
+    (OUT / 'llms.txt').write_text(seo_extra.llms_txt(items, cats))
+
+
 def write_sitemap(entries):
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
-    for url, alts, is_home in entries:
+    for url, alts, is_home, mod in entries:
         lines.append('  <url>')
         lines.append(f'    <loc>{SITE}{url}</loc>')
+        lines.append(f'    <lastmod>{mod}</lastmod>')
         for l2 in LANGS:
             if l2 in alts:
                 lines.append(f'    <xhtml:link rel="alternate" hreflang="{l2}" href="{SITE}{alts[l2]}"/>')

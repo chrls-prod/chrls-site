@@ -217,6 +217,7 @@ a.next.next-card:hover .next-t{color:#FFFFFF}
 .tab-on{background:#FFFFFF;color:#0A0A0B;border-color:#FFFFFF}
 .tab-on:hover{color:#0A0A0B}
 .gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tile.off{display:none}
 .tile{position:relative;display:block;aspect-ratio:16 / 10;border-radius:14px;overflow:hidden;color:#FFFFFF;isolation:isolate;animation:blurIn .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 60ms)}
 .tile-media{position:absolute;inset:0;z-index:-1;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
 .tile:hover .tile-media{transform:scale(1.07)}
@@ -458,8 +459,8 @@ a.next.next-card:hover .next-t{color:#FFFFFF}
 <section aria-label="{{current}}" style="padding: 0 clamp(20px,4vw,56px) 140px">
   <div class="gal">
     <sc-for list="{{projects}}" as="p" hint-placeholder-count="3">
-      <a href="{{p.href}}" class="tile" style="--i: {{p.i}}" aria-label="{{p.aria}}">
-        <span class="tile-media" style="background: {{p.bg}}"><sc-if value="{{p.hasImg}}" hint-placeholder-val="{{ false }}"><img src="{{p.img}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: {{p.pos}}; opacity: .55"></sc-if></span>
+      <a href="{{p.href}}" class="tile {{p.off}}" style="--i: {{p.i}}" aria-label="{{p.aria}}">
+        <span class="tile-media" style="background: {{p.bg}}"><sc-if value="{{p.hasImg}}" hint-placeholder-val="{{ false }}"><img src="{{p.img}}" alt="" loading="{{p.load}}" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: {{p.pos}}; opacity: .55"></sc-if></span>
         <span class="tile-logo bebas"><sc-if value="{{p.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{p.logoImg}}" alt="{{p.title}}" style="max-width: 62%; max-height: 42%; object-fit: contain; filter: drop-shadow(0 2px 12px rgba(0,0,0,.45))"></sc-if><sc-if value="{{p.noLogo}}" hint-placeholder-val="{{ true }}">{{p.logo}}</sc-if></span>
         <span class="tile-play"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Bekijk</span>
         <span class="tile-meta"><span class="tile-title" style="font-size: 13px; letter-spacing: .02em; flex: 1 1 auto; min-width: 0">{{p.meta}}</span></span>
@@ -887,8 +888,9 @@ html.egg-drone-up #top{transform:perspective(1600px) rotateX(26deg) scale(.4);fi
       pick: () => { this.setState({ cat: c.id }); try { history.replaceState(null, '', '#' + c.id); this._lastHash = c.id; } catch (e) {} }
     }));
     const current = (CATS.find((c) => c.id === cur) || CATS[0]).label;
-    const projects = PROJ.filter((p) => p.cat === cur).map((p, i) => ({
-      title: p.title, meta: (p.cat === 'sports' || p.cat === 'build') ? (p.sub || '') : '', logo: p.logo, bg: p.bg, img: p.img || '', pos: p.pos || '50% 50%', hasImg: !!p.img, logoImg: p.logoImg || '', hasLogo: !!p.logoImg, noLogo: !p.logoImg, href: p.href || PROJ_FILE, i: i, aria: p.title + ' — ' + current + ' — ' + PLAY_LABEL
+    const seen = {};
+    const projects = PROJ.map((p0) => { const p = Object.assign({}, p0); p._i = seen[p.cat] = (seen[p.cat] === undefined ? 0 : seen[p.cat] + 1); p._label = (CATS.find((c) => c.id === p.cat) || CATS[0]).label; return p; }).map((p) => ({
+      title: p.title, meta: (p.cat === 'sports' || p.cat === 'build') ? (p.sub || '') : '', logo: p.logo, bg: p.bg, img: p.img || '', pos: p.pos || '50% 50%', hasImg: !!p.img, logoImg: p.logoImg || '', hasLogo: !!p.logoImg, noLogo: !p.logoImg, href: p.href || PROJ_FILE, i: p._i, off: p.cat === cur ? '' : 'off', load: p.cat === cur && p._i < 3 ? 'eager' : 'lazy', aria: p.title + ' — ' + p._label + ' — ' + PLAY_LABEL
     }));
     return {
       accent: this.props.accent ?? '#FF4D1A',

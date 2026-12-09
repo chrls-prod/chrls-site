@@ -357,6 +357,8 @@ a.next.next-card:hover .next-t{color:#FFFFFF}
 .cform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .cform .cap{color:#C2C2C2;transition:color .3s}
 .field-msg,.cform-foot{grid-column:1 / -1}
+.f-priv{flex:1 0 100%;margin:0;font-size:13px;line-height:1.5;color:#B4B4B4}
+.f-priv a{color:#EDEDED;text-decoration:underline;text-underline-offset:3px}
 .cform-foot{display:flex;flex-wrap:wrap;align-items:center;gap:18px}
 .cform textarea{resize:vertical}
 .field input,.field textarea,.field select{-webkit-appearance:none;appearance:none}
@@ -629,7 +631,7 @@ a.next.next-card:hover .next-t{color:#FFFFFF}
         <div class="field"><label for="f-type" class="cap">Soort project</label><select id="f-type"><option value="">Kies een categorie</option><option>Muziek</option><option>Multicamera</option><option>Sport</option><option>Motorsport</option><option>Bouw &amp; buitenaanleg</option><option>Vastgoed</option><option>Recepties &amp; gastronomie</option><option>Bedrijven</option><option>Andere projecten</option><option>Persoonlijke projecten</option><option>Andere</option></select></div>
         <div class="field"><label for="f-src" class="cap">Hoe hebt u mij leren kennen?</label><select id="f-src"><option value="">Kies een optie</option><option>Instagram</option><option>LinkedIn</option><option>Mond-tot-mondreclame</option><option>Via Google</option><option>Op een evenement</option><option>Andere</option></select></div>
         <div class="field field-msg"><label for="f-msg" class="cap">Bericht</label><textarea id="f-msg" rows="4" placeholder="Datum, plaats, wat u voor ogen hebt…"></textarea></div>
-        <div class="cform-foot"><button type="button" class="btn btn-solid cform-send" onClick="{{send}}">Bericht versturen <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button><sc-if value="{{err}}" hint-placeholder-val="{{ false }}"><span class="form-err" role="alert">Vul uw naam en een geldig e-mailadres in.</span></sc-if></div>
+        <div class="cform-foot"><button type="button" class="btn btn-solid cform-send" onClick="{{send}}">Bericht versturen <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button><sc-if value="{{err}}" hint-placeholder-val="{{ false }}"><span class="form-err" role="alert">Vul uw naam en een geldig e-mailadres in.</span></sc-if><p class="f-priv">Uw gegevens worden alleen gebruikt om u te antwoorden. <a href="Legal-NL.dc.html#persoonsgegevens" class="lnk legal-lnk">Privacy</a></p></div>
       </form>
       </sc-if>
       </div>
