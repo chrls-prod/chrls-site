@@ -118,6 +118,7 @@ def business_graph(L, url, desc, og, slogan=None):
     """Home pages: the business, its services, area served and founder, plus the website itself."""
     biz = {
         '@type': 'ProfessionalService', '@id': SITE + '/#business', 'name': 'CHRLS Production',
+        'alternateName': ['Charles Production', 'CHRLS Prod'],   # CHRLS is said "Charles"
         'url': SITE + url, 'image': SITE + og, 'logo': SITE + '/icon-512.png', 'description': desc,
         'slogan': slogan or SLOGAN[L], 'foundingDate': '2025-10',
         'founder': {'@type': 'Person', '@id': SITE + '/#founder', 'name': 'Dario Charles', 'jobTitle': JOB[L],
@@ -130,7 +131,8 @@ def business_graph(L, url, desc, og, slogan=None):
                                                 for n, d in SERVICES[L]]},
         'sameAs': SAME_AS,
     }
-    site = {'@type': 'WebSite', '@id': SITE + '/#website', 'name': 'CHRLS Production', 'url': SITE + '/',
+    site = {'@type': 'WebSite', '@id': SITE + '/#website', 'name': 'CHRLS Production', 'alternateName': ['Charles Production', 'CHRLS'],
+            'url': SITE + '/',
             'inLanguage': INLANG[L], 'publisher': {'@id': SITE + '/#business'}}
     return {'@context': 'https://schema.org', '@graph': [biz, site]}
 
@@ -158,7 +160,7 @@ def llms_txt(projects, cats):
     out = [
         '# CHRLS Production',
         '',
-        '> Vidéaste et pilote de drone indépendant en Belgique. CHRLS Production réalise des aftermovies de festival, '
+        '> Vidéaste et pilote de drone indépendant en Belgique. CHRLS Production (CHRLS se prononce « Charles ») réalise des aftermovies de festival, '
         'des captations multicaméra, des vidéos d’entreprise, des vidéos pour les réseaux sociaux, des images de drone '
         'et des reportages photo. Basé dans le Hainaut (Charleroi, Mons), il se déplace partout en Belgique et à l’étranger.',
         '',
