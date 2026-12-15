@@ -40,5 +40,6 @@
   "small": "/tmp/site_build/vid/hero-720.mp4",
   "portrait": "/tmp/site_build/vid/hero-portrait.mp4"
  },
- "_note": "Paths on the machine that ran the last build. pages_dir: the canvas pages (*.dc.html); assets_map: blob id -> original file."
+ "_note": "Paths on the machine that ran the last build. pages_dir: the canvas pages (*.dc.html); assets_map: blob id -> original file (optional); reuse_dir: a copy of the last published site, whose converted pictures are reused when an original is missing (blob_outputs.json).",
+ "reuse_dir": "/tmp/site_prev"
 }

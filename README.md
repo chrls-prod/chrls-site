@@ -6,9 +6,9 @@ Hébergé sur Netlify. Chaque envoi sur la branche `main` est mis en ligne autom
 ## Ce qu'il y a ici
 
 - `site/` : le site publié, déjà prêt. Les pages sont en HTML statique, lisibles sans JavaScript (bon pour Google).
-  - `/fr/`, `/en/`, `/nl/` : accueil ; `/fr/projets/…`, `/en/projects/…`, `/nl/projecten/…` : projets ; mentions légales ; pages 404.
+  - `/fr/`, `/en/`, `/nl/` : accueil (avec la FAQ sous le formulaire) ; `/fr/projets/<catégorie>/` (`/en/projects/…`, `/nl/projecten/…`) : une page par catégorie (Musique, Multicaméra…) ; `/fr/projets/<projet>/` : projets ; mentions légales ; pages 404.
   - `assets/` : images (WebP), vidéo d'accueil, polices (hébergées ici, aucun appel à Google Fonts), script `dc-lite`.
-  - `_redirects` : `/` ouvre la bonne langue (langue du navigateur, ou celle choisie sur le site : cookie `nf_lang`) ; `.be` et `www` renvoient vers chrlsproduction.com ; 404 dans la bonne langue.
+  - `_redirects` : `/` ouvre la bonne langue (langue du navigateur, ou celle choisie sur le site : cookie `nf_lang`) ; `.be` et `www` renvoient vers chrlsproduction.com ; l'ancienne liste `/fr/projets/` ouvre la première catégorie (un ancien lien `#catégorie` est renvoyé vers la page de sa catégorie) ; 404 dans la bonne langue.
   - `_headers` : en-têtes de sécurité et mise en cache des fichiers.
   - `sitemap.xml`, `robots.txt`, icônes.
 - `netlify/functions/submission-created.mjs` : après chaque message du formulaire, l'envoie à Dario et envoie au visiteur une copie de son message (variables `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` réglées dans Netlify).
@@ -17,10 +17,11 @@ Hébergé sur Netlify. Chaque envoi sur la branche `main` est mis en ligne autom
 - `site/llms.txt` : résumé du site pour les assistants IA ; `site/<clé>.txt` : la clé IndexNow (publique).
 - `source/` : de quoi reconstruire le site depuis les pages du canvas Claude Design.
   - `pages/*.dc.html` : les pages du canvas au moment de la mise en ligne.
-  - `build.py` : prépare les pages (liens propres, images, formulaire, SEO), les fait rendre une fois par Chrome sans écran, puis écrit `site/`.
+  - `build.py` : prépare les pages (liens propres, images, formulaire, SEO), les fait rendre une fois par Chrome sans écran, puis écrit `site/`. La page Projets du canvas (`Categorie-XX`) est rendue une fois par catégorie. Réglages dans `config.json` (modèle : `config.example.json`).
+  - `blob_outputs.json` : le fichier du site que chaque image du canvas est devenue. Avec `reuse_dir` (une copie de `site/`) dans `config.json`, le site se reconstruit sans les fichiers d'origine : les images déjà converties sont reprises telles quelles.
   - `dc-lite.js` : le petit moteur qui fait vivre les pages (menu, intro, formulaire, onglets de projets, easter eggs, effet élastique).
-  - `seo.json` (généré par `gen_seo.py`) : titres et descriptions Google de chaque page dans les 3 langues.
-  - `seo_extra.py` : lecteurs Bunny chargés au clic, données structurées (entreprise, services, vidéos), `llms.txt`, dates du plan du site.
+  - `seo.json` (généré par `gen_seo.py`) : titres et descriptions Google de chaque page dans les 3 langues (pages catégories et villes de tournage dans les titres des projets : voir `gen_seo.py`).
+  - `seo_extra.py` : lecteurs Bunny chargés au clic, données structurées (entreprise, services, vidéos nommées avec leur type et leur lieu, FAQ reprise telle qu'écrite sur la page), `llms.txt`, dates du plan du site.
   - `videos.json` : pour chaque vidéo Bunny, date d'envoi et durée (fiches vidéo Google) ; à compléter quand une vidéo est ajoutée (la page d'intégration Bunny les donne).
   - `img_names.json` / `img_alts.json` : noms de fichiers et textes alternatifs (FR / EN / NL) des photos.
   - `lastmod.json` : empreinte et date de dernière modification de chaque page (le plan du site ne change de date que si la page change).

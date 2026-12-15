@@ -11,6 +11,12 @@ https://www.chrlsproduction.be/*   https://chrlsproduction.com/:splat  301!
 /  /nl/  302  Language=nl,nl-be,nl-nl
 /  /en/  302
 
+# The projects have one page per category: the old list address opens the first category
+# (an old link with #category is then sent on to that category's page by the page itself)
+/fr/projets/   /fr/projets/musique/   301
+/en/projects/  /en/projects/music/    301
+/nl/projecten/ /nl/projecten/muziek/  301
+
 # Pages that do not exist, in the right language
 /en/*  /en/404.html  404
 /nl/*  /nl/404.html  404

@@ -13,7 +13,13 @@ import seo_extra
 HERE = Path(__file__).resolve().parent
 CFG = json.load(open(HERE / 'config.json'))
 SRC = Path(CFG['pages_dir'])            # the canvas pages
-FOUND = json.load(open(CFG['assets_map']))  # blob id -> local file
+# blob id -> original local file (pictures as uploaded to the canvas); optional: see REUSE
+FOUND = json.load(open(CFG['assets_map'])) if Path(CFG.get('assets_map') or '/nonexistent').exists() else {}
+# The last published site (a copy of site/): a picture whose original is not on this machine is taken back
+# from there, already converted, under the same name (blob_outputs.json says which file each picture became).
+REUSE = Path(CFG['reuse_dir']) if CFG.get('reuse_dir') else None
+BLOB_OUT_FILE = HERE / 'blob_outputs.json'
+BLOB_OUT = json.load(open(BLOB_OUT_FILE)) if BLOB_OUT_FILE.exists() else {}
 BUILD = Path(CFG['work_dir'])           # prerender inputs (served locally)
 OUT = Path(CFG['out_dir'])              # final site (Netlify publish dir)
 SITE = 'https://chrlsproduction.com'
@@ -29,22 +35,46 @@ SLUG = {
     'SBGN': 'sbg-concept-natur-arbor', 'SBGT': 'sbg-concept', 'SER': 'la-serre',
     'SSS': 'scene-sur-sambre', 'WEC': 'wec-spa-2024',
 }
+# The projects: a page per category (Categorie-XX.dc.html is drawn once per category, at /xx/projets/<category>/)
+CAT_SLUG = {
+    'music':       {'fr': 'musique', 'en': 'music', 'nl': 'muziek'},
+    'multicam':    {'fr': 'multicamera', 'en': 'multicam', 'nl': 'multicamera'},
+    'sports':      {'fr': 'sports', 'en': 'sports', 'nl': 'sport'},
+    'motorsports': {'fr': 'sports-mecaniques', 'en': 'motorsports', 'nl': 'motorsport'},
+    'build':       {'fr': 'batiment-exterieurs', 'en': 'building-landscaping', 'nl': 'bouw-buitenaanleg'},
+    'realestate':  {'fr': 'immobilier', 'en': 'real-estate', 'nl': 'vastgoed'},
+    'hospitality': {'fr': 'receptions-gastronomie', 'en': 'hospitality-food', 'nl': 'recepties-gastronomie'},
+    'corporate':   {'fr': 'entreprises', 'en': 'corporate', 'nl': 'bedrijven'},
+    'other':       {'fr': 'realisations-diverses', 'en': 'other-projects', 'nl': 'andere-projecten'},
+    'personal':    {'fr': 'projets-personnels', 'en': 'personal-projects', 'nl': 'persoonlijke-projecten'},
+}
 SEO = json.load(open(HERE / 'seo.json'))
 IMG_NAMES = json.load(open(HERE / 'img_names.json'))  # blob id -> file name (without hash)
 VARIANTS = (720, 1080)  # widths of the smaller copies of each picture
 AMAP = {}
 
 
+def cat_url(L, cid):
+    return f'/{L}/{SEG[L]}/{CAT_SLUG[cid][L]}/'
+
+
+def src_file(name):
+    """The canvas file a page is drawn from ('Categorie@music-FR' -> Categorie-FR.dc.html)."""
+    return SRC / (re.sub(r'^Categorie@[a-z]+-', 'Categorie-', name) + '.dc.html')
+
+
 def page_url(name):
     """'Projet-RQ-FR' -> '/fr/projets/ronquieres-festival/' (None if the page is not published)."""
-    m = re.fullmatch(r'(V3|Categorie|Legal|Page-404|Projet(?:-(.+))?)-(FR|EN|NL)', name)
+    m = re.fullmatch(r'(V3|Categorie(?:@[a-z]+)?|Legal|Page-404|Projet(?:-(.+))?)-(FR|EN|NL)', name)
     if not m:
         return None
     kind, code, L = m.group(1), m.group(2), m.group(3).lower()
     if kind == 'V3':
         return f'/{L}/'
+    if kind.startswith('Categorie@'):
+        return cat_url(L, kind[len('Categorie@'):])
     if kind == 'Categorie':
-        return f'/{L}/{SEG[L]}/'
+        return cat_url(L, 'music')   # the old list address now opens the first category (_redirects)
     if kind == 'Legal':
         return f'/{L}/{LEGAL[L]}/'
     if kind == 'Page-404':
@@ -59,6 +89,10 @@ def pages():
     for f in sorted(SRC.glob('*.dc.html')):
         name = f.name[:-len('.dc.html')]
         if name.startswith(('Main', 'V2-')) or re.fullmatch(r'Projet-(FR|EN|NL)', name):
+            continue
+        m = re.fullmatch(r'Categorie-(FR|EN|NL)', name)
+        if m:
+            out += [f'Categorie@{cid}-{m.group(1)}' for cid in CAT_SLUG]
             continue
         out.append(name)
     return out
@@ -78,10 +112,13 @@ def build_assets():
     from PIL import Image
     used = {}
     for name in pages():
-        for bid in re.findall(r'/_blob/([0-9a-f]{32})', (SRC / f'{name}.dc.html').read_text()):
+        for bid in re.findall(r'/_blob/([0-9a-f]{32})', src_file(name).read_text()):
             used.setdefault(bid, name)
     taken = set()
     for bid, first in used.items():
+        if (bid not in FOUND or not Path(FOUND[bid]).exists()) and REUSE and bid in BLOB_OUT:
+            reuse_blob(bid, dst, amap)
+            continue
         src = Path(FOUND[bid])
         stem = re.sub(r'[^a-z0-9]+', '-', src.stem.lower()).strip('-')
         if bid in IMG_NAMES:
@@ -102,7 +139,8 @@ def build_assets():
                 if k not in hv:
                     continue
                 p = Path(hv[k])
-                o = dst / 'video' / f'{p.stem}-{short(p)}.mp4'
+                h = short(p)
+                o = dst / 'video' / (p.name if p.stem.endswith('-' + h) else f'{p.stem}-{h}.mp4')
                 shutil.copyfile(p, o)
                 names[k] = f'/assets/video/{o.name}'
             amap[f'/_blob/{bid}'] = names['big']
@@ -131,8 +169,13 @@ def build_assets():
                 alpha = im.mode in ('RGBA', 'LA')
                 im.resize((vw, round(im.height * vw / im.width)), Image.LANCZOS).save(vout, 'WEBP', quality=90 if alpha else 80, method=6)
         amap[f'/_blob/{bid}'] = f'/assets/img/{out.name}'
+    # what each picture became, so a later build can do without the originals
+    for k, v in amap.items():
+        if k.startswith('/_blob/') and v.startswith('/assets/img/'):
+            BLOB_OUT[k[len('/_blob/'):]] = v
+    json.dump(dict(sorted(BLOB_OUT.items())), open(BLOB_OUT_FILE, 'w'), indent=1, ensure_ascii=False)
     # fonts (self-hosted: no request to Google)
-    fsrc = Path(CFG['fonts_dir'])
+    fsrc = Path(CFG.get('fonts_dir') or '/nonexistent')
     fonts = {
         'dm-sans-latin.woff2': fsrc / '@fontsource-variable/dm-sans/files/dm-sans-latin-opsz-normal.woff2',
         'dm-sans-latin-ext.woff2': fsrc / '@fontsource-variable/dm-sans/files/dm-sans-latin-ext-opsz-normal.woff2',
@@ -140,10 +183,11 @@ def build_assets():
         'bebas-neue-latin-ext.woff2': fsrc / '@fontsource/bebas-neue/files/bebas-neue-latin-ext-400-normal.woff2',
     }
     for n, p in fonts.items():
-        shutil.copyfile(p, dst / 'fonts' / n)
+        shutil.copyfile(p if p.exists() else REUSE / 'assets' / 'fonts' / n, dst / 'fonts' / n)
     # icons
     for n in ('favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'):
-        shutil.copyfile(Path(CFG['brand_dir']) / n, BUILD / n)
+        p = Path(CFG.get('brand_dir') or '/nonexistent') / n
+        shutil.copyfile(p if p.exists() else REUSE / n, BUILD / n)
     # runtime
     js = (HERE / 'dc-lite.js').read_bytes()
     jsn = f'dc-lite-{hashlib.sha256(js).hexdigest()[:8]}.js'
@@ -154,13 +198,33 @@ def build_assets():
     return amap
 
 
+def reuse_blob(bid, dst, amap):
+    """A picture (or the home video) taken back from the last published site, converted copies included."""
+    out = BLOB_OUT[bid]
+    if isinstance(out, dict):   # the home video: its three encodes
+        for k, u in out.items():
+            shutil.copyfile(REUSE / u.lstrip('/'), dst / 'video' / Path(u).name)
+        amap[f'/_blob/{bid}'] = out['big']
+        amap['__hero_small__'] = out['small']
+        if 'portrait' in out:
+            amap['__hero_portrait__'] = out['portrait']
+        return
+    name = Path(out).name
+    shutil.copyfile(REUSE / out.lstrip('/'), dst / 'img' / name)
+    for vw in VARIANTS:
+        v = REUSE / 'assets' / 'img' / f'{name[:-len(".webp")]}-w{vw}.webp'
+        if v.exists():
+            shutil.copyfile(v, dst / 'img' / v.name)
+    amap[f'/_blob/{bid}'] = out
+
+
 FONT_CSS = """@font-face{font-family:'DM Sans';font-style:normal;font-display:swap;font-weight:100 1000;src:url(/assets/fonts/dm-sans-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'DM Sans';font-style:normal;font-display:swap;font-weight:100 1000;src:url(/assets/fonts/dm-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Bebas Neue';font-style:normal;font-display:swap;font-weight:400;src:url(/assets/fonts/bebas-neue-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Bebas Neue';font-style:normal;font-display:swap;font-weight:400;src:url(/assets/fonts/bebas-neue-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 .vh{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}"""
 
-HOME_EARLY = """<script>try{var h=(location.hash||'').slice(1);if(sessionStorage.getItem('chrls_intro')==='1'||['work','story','process','contact'].indexOf(h)>=0)document.documentElement.className+=' no-intro'}catch(e){}</script>
+HOME_EARLY = """<script>try{var h=(location.hash||'').slice(1);if(sessionStorage.getItem('chrls_intro')==='1'||['work','story','process','faq','contact'].indexOf(h)>=0)document.documentElement.className+=' no-intro'}catch(e){}</script>
 <style>.no-intro .ld,.no-intro .ld-line{display:none!important}.no-intro #top{--d:.15s!important}</style>"""
 
 
@@ -174,8 +238,13 @@ def split_page(text):
     return head_title, lang, helmet, body, m.group(1), m.group(2)
 
 
-def rewrite(s, amap):
+def rewrite(s, amap, cat=None):
     s = re.sub(r'/_blob/[0-9a-f]{32}', lambda m: amap.get(m.group(0), m.group(0)), s)
+    # links to a category of projects go to that category's page; the language switch of a category page
+    # goes to the same category in the other language
+    s = re.sub(r'\bCategorie-(FR|EN|NL)\.dc\.html#([a-z]+)',
+               lambda m: cat_url(m.group(1).lower(), m.group(2)) if m.group(2) in CAT_SLUG else m.group(0), s)
+    s = re.sub(r'\bCategorie-(FR|EN|NL)\.dc\.html(?![#\w])', lambda m: cat_url(m.group(1).lower(), cat or 'music'), s)
 
     def link(m):
         u = page_url(m.group(1))
@@ -185,11 +254,13 @@ def rewrite(s, amap):
 
 def patch_home(body, code, L):
     t = SEO['home'][L]
-    # H1: what the page is about, for Google and screen readers; the logo stays as it is
-    body = body.replace('<h1 class="logo-c bebas" aria-label="CHRLS Production">',
-                        f'<h1 class="logo-c bebas"><span class="vh">{html.escape(t["h1"])}</span>', 1)
-    body = body.replace('<span class="lg-word">', '<span class="lg-word" aria-hidden="true">', 1)
-    body = body.replace('<span class="lg-sub">', '<span class="lg-sub" aria-hidden="true">', 1)
+    # H1: what the page is about, for Google and screen readers. The big C H R L S / PRODUCTION logo is
+    # drawn with letters: it stays out of the H1 (else the title reads « … Hainaut CHRLS PRODUCTION »)
+    opening = '<h1 class="logo-c bebas" aria-label="CHRLS Production">'
+    i = body.index(opening)
+    j = body.index('</h1>', i)
+    logo = '<div class="logo-c bebas" aria-hidden="true">' + body[i + len(opening):j] + '</div>'
+    body = body[:i] + f'<h1 class="vh">{html.escape(t["h1"])}</h1>\n' + logo + body[j + len('</h1>'):]
     # where he works, said once, quietly
     body = re.sub(r'(<p class="contact-txt">.*?</p>)',
                   lambda m: m.group(1) + f'\n        <p class="contact-zone">{html.escape(t["zone"])}</p>', body, count=1, flags=re.S)
@@ -220,6 +291,34 @@ def patch_home(body, code, L):
     sent_line = 'sent: !!this.state.sent,'
     assert sent_line in code, 'sent value not found'
     code = code.replace(sent_line, sent_line + "\n      sentTo: this.state.sentTo || '',", 1)
+    return body, code
+
+
+def patch_category(body, code, L, cid):
+    """One category of the projects page: only its projects, its tab marked, the tabs are plain links.
+    An old address with #category (the list before it had a page per category) goes to that category's page."""
+    urls = {c: cat_url(L, c) for c in CAT_SLUG}
+    # tabs: real links, no in-page switching
+    n0 = body.count('onClick="{{t.pick}}"')
+    assert n0 == 1, 'category tab not found'
+    body = body.replace(' onClick="{{t.pick}}"', '', 1)
+    old = "href: CAT_FILE + '#' + c.id,"
+    assert old in code, 'tab link not found'
+    code = code.replace(old, 'href: CAT_URLS[c.id],', 1)
+    # only this category's projects in the page
+    m = re.search(r'const PROJ = (\[.*?\]);', code, re.S)
+    proj = [p for p in json.loads(m.group(1)) if p['cat'] == cid]
+    code = code.replace(m.group(0), 'const PROJ = ' + json.dumps(proj, ensure_ascii=False) + ';', 1)
+    # the page's category is fixed
+    i = code.index('    const s0 = fromStore();')
+    j = code.index('}, 250);', i) + len('}, 250);')
+    code = code[:i] + (
+        "    // a page per category; an old link to the list with #category opens that category's page\n"
+        "    const h0 = fromHash();\n"
+        "    if (h0 && h0 !== PAGE_CAT && CAT_URLS[h0]) { try { location.replace(CAT_URLS[h0]); } catch (e) {} }\n"
+        "    this.state = { cat: PAGE_CAT, navHidden: false };") + code[j:]
+    code = code.replace('class Component extends DCLogic {',
+                        f"const PAGE_CAT = {json.dumps(cid)};\nconst CAT_URLS = {json.dumps(urls)};\nclass Component extends DCLogic {{", 1)
     return body, code
 
 
@@ -287,12 +386,16 @@ def prepare():
     AMAP.update(amap)
     manifest = []
     for name in pages():
-        text = (SRC / f'{name}.dc.html').read_text()
+        text = src_file(name).read_text()
         title, lang, helmet, body, xtag, code = split_page(text)
         helmet = re.sub(r'<link rel="preconnect" href="https://fonts\.googleapis\.com">\s*', '', helmet)
         helmet = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com[^>]*>\s*', '', helmet)
-        helmet, body, code = rewrite(helmet, amap), rewrite(body, amap), rewrite(code, amap)
+        mc = re.fullmatch(r'Categorie@([a-z]+)-(FR|EN|NL)', name)
+        cat = mc.group(1) if mc else None
+        helmet, body, code = rewrite(helmet, amap, cat), rewrite(body, amap, cat), rewrite(code, amap, cat)
         L = lang
+        if cat:
+            body, code = patch_category(body, code, L, cat)
         if name.startswith('V3-'):
             body, code = patch_home(body, code, L)
             helmet += '\n<style>.contact-zone{margin:-12px 0 0;max-width:380px;color:#959595;font-size:14px;line-height:1.55}@media (max-width:760px){.contact-zone{order:4;width:100%;max-width:none;margin:18px 0 0;text-align:center;font-size:13px}}</style>'
@@ -375,6 +478,13 @@ def og_image(src_path, slug):
     from PIL import Image
     out = OUT / 'assets' / 'og' / f'{slug}.jpg'
     out.parent.mkdir(parents=True, exist_ok=True)
+    if not Path(src_path).exists() and REUSE:
+        # original not on this machine: the card made by the last build
+        old = REUSE / 'assets' / 'og' / f'{slug}.jpg'
+        if old.exists():
+            shutil.copyfile(old, out)
+            return f'/assets/og/{slug}.jpg'
+        src_path = REUSE / 'assets' / 'og' / 'default.jpg'
     im = Image.open(src_path).convert('RGB')
     W, H = 1200, 630
     r = max(W / im.width, H / im.height)
@@ -389,8 +499,8 @@ def seo_for(name, L):
     if group == 'V3':
         d = SEO['home'][L]
         return d['title'], d['desc'], True
-    if group == 'Categorie':
-        d = SEO['projects'][L]
+    if group.startswith('Categorie@'):
+        d = SEO['cats'][group[len('Categorie@'):]][L]
         return d['title'], d['desc'], True
     if group == 'Legal':
         d = SEO['legal'][L]
@@ -401,6 +511,21 @@ def seo_for(name, L):
     code = group[len('Projet-'):]
     d = SEO['project'][code][L]
     return d['title'], d['desc'], True
+
+
+def categories():
+    """Category labels per language, and the first project of each category (its card is the category's card)."""
+    labels, first = {}, {}
+    for L in LANGS:
+        js = (SRC / f'Categorie-{L.upper()}.dc.html').read_text()
+        labels[L] = {c['id']: c['label'] for c in json.loads(re.search(r'const CATS = (\[.*?\]);', js).group(1))}
+        if L == 'fr':
+            for p in json.loads(re.search(r'const PROJ = (\[.*?\]);', js, re.S).group(1)):
+                first.setdefault(p['cat'], re.fullmatch(r'Projet-(.+)-FR\.dc\.html', p['href']).group(1))
+    return labels, first
+
+
+CAT_LABEL, FIRST_OF_CAT = categories()
 
 
 def finalize():
@@ -436,8 +561,12 @@ def finalize():
         # phones and small columns load a smaller copy of each picture
         s = add_srcset(s, group)
         slug = (url.strip('/').replace('/', '-').replace('.html', '') or 'home')
-        src_img = og_src.get(group) or og_src['default']
-        og = og_image(src_img, slug if group != 'Page-404' else 'default')
+        if group.startswith('Categorie@'):
+            # a category: the card of its first project
+            og = f'/assets/og/{L}-{SEG[L]}-{SLUG[FIRST_OF_CAT[group[len("Categorie@"):]]]}.jpg'
+        else:
+            src_img = og_src.get(group) or og_src['default']
+            og = og_image(src_img, slug if group != 'Page-404' else 'default')
         head = [f'<meta name="description" content="{html.escape(desc)}">']
         if index:
             head.append('<meta name="robots" content="max-image-preview:large, max-snippet:-1, max-video-preview:-1">')
@@ -469,9 +598,18 @@ def finalize():
         ]
         ld = jsonld(group, L, url, title, desc, og, by_group)
         if group.startswith('Projet-') and videos:
-            vo = seo_extra.video_objects(videos, SEO['project'][group[len('Projet-'):]][L]['name'], desc, url)
+            sp = SEO['project'][group[len('Projet-'):]][L]
+            vo = seo_extra.video_objects(videos, sp['name'], desc, url, sp.get('vkw', ''))
             if vo:
                 ld = {'@context': 'https://schema.org', '@graph': [{k: v for k, v in ld.items() if k != '@context'}] + vo}
+        if group.startswith('Categorie@'):
+            # phones: the row of category tabs scrolls to show the page's own tab
+            s = s.replace('</body>', '<script>(function(){try{var t=document.querySelector(".tabs .tab-on"),c=t&&t.closest(".tabs");'
+                          'if(c&&c.scrollWidth>c.clientWidth)c.scrollLeft+=t.getBoundingClientRect().left-c.getBoundingClientRect().left-(c.clientWidth-t.offsetWidth)/2}catch(e){}})();</script>\n</body>', 1)
+        if group == 'V3' and ld:
+            fq = seo_extra.faq_page(s, url)
+            if fq:
+                ld['@graph'].append(fq)
         if ld:
             head.append('<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>')
         s = re.sub(r'<title>.*?</title>', f'<title>{html.escape(title)}</title>', s, count=1, flags=re.S)
@@ -501,10 +639,12 @@ def jsonld(group, L, url, title, desc, og, by_group):
     plist = {'fr': 'Projets', 'en': 'Projects', 'nl': 'Projecten'}[L]
     if group == 'V3':
         return seo_extra.business_graph(L, url, desc, og)
-    if group == 'Categorie':
-        items = [(home, f'/{L}/'), (plist, url)]
+    if group.startswith('Categorie@'):
+        cid = group[len('Categorie@'):]
+        items = [(home, f'/{L}/'), (CAT_LABEL[L][cid], url)]
     elif group.startswith('Projet-'):
-        items = [(home, f'/{L}/'), (plist, f'/{L}/{SEG[L]}/'), (title.split(' — ')[0], url)]
+        cid = SEO['project'][group[len('Projet-'):]][L]['cat']
+        items = [(home, f'/{L}/'), (CAT_LABEL[L][cid], cat_url(L, cid)), (SEO['project'][group[len('Projet-'):]][L]['name'], url)]
     else:
         return None
     return {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
@@ -558,7 +698,7 @@ def add_srcset(s, group):
             return tag
         style = (re.search(r'style="([^"]*)"', tag) or [None, ''])[1]
         if 'inset: 0' in style:
-            kind = 'ctile' if group == 'V3' else 'tile' if group == 'Categorie' else 'cover'
+            kind = 'ctile' if group == 'V3' else 'tile' if group.startswith('Categorie') else 'cover'
         elif 'width: 100%' in style and 'height: auto' in style:
             kind = 'gallery'
         else:
@@ -572,7 +712,7 @@ def add_srcset(s, group):
 def write_llms():
     """llms.txt: a plain summary of the site for AI assistants, projects grouped as on the site (French)."""
     cat_js = (SRC / 'Categorie-FR.dc.html').read_text()
-    cats = [(c['id'], c['label']) for c in json.loads(re.search(r'const CATS = (\[.*?\]);', cat_js).group(1))]
+    cats = [(c['id'], c['label'], cat_url('fr', c['id'])) for c in json.loads(re.search(r'const CATS = (\[.*?\]);', cat_js).group(1))]
     proj = json.loads(re.search(r'const PROJ = (\[.*?\]);', cat_js, re.S).group(1))
     items = []
     for p in proj:
@@ -587,7 +727,9 @@ def write_llms():
                 intro = t
                 break
         items.append((p['cat'], SEO['project'][code]['fr']['name'], page_url(f'Projet-{code}-FR'), intro or SEO['project'][code]['fr']['desc']))
-    (OUT / 'llms.txt').write_text(seo_extra.llms_txt(items, cats))
+    home = OUT / 'fr' / 'index.html'
+    faq = seo_extra.faq_items(home.read_text()) if home.exists() else []
+    (OUT / 'llms.txt').write_text(seo_extra.llms_txt(items, cats, faq))
 
 
 def write_sitemap(entries):

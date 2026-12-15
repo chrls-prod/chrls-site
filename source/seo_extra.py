@@ -2,8 +2,10 @@
 
   facades()        Bunny players become a picture + play button; the player itself loads on the first click
                    (much lighter pages; the video then starts at once).
-  video_objects()  structured data for each video (Google video results, AI answers).
+  video_objects()  structured data for each video (Google video results, AI answers); each video is named
+                   with what it is and where it was filmed (« Kromatiek — captation multicaméra à Anvers (Clip 01) »).
   business_graph() richer business description for the home pages (services, area served, founder, networks).
+  faq_page()       the home page's questions and answers, as written in the page (FAQPage).
   Lastmod          the date each page last changed, for the sitemap (only bumped when the page really changes).
   llms_txt()       a plain summary of the site for AI assistants (https://llmstxt.org).
   INDEXNOW_KEY     the IndexNow key (public by design): Bing and the other IndexNow engines are told
@@ -71,8 +73,9 @@ def facades(s, L):
     return s, found
 
 
-def video_objects(found, project, desc, url):
-    """schema.org VideoObject for each video of a project page (Google needs name, thumbnail and upload date)."""
+def video_objects(found, project, desc, url, kw=''):
+    """schema.org VideoObject for each video of a project page (Google needs name, thumbnail and upload date).
+    kw: what kind of video and where (seo.json « vkw »), added to each name."""
     out, seen = [], set()
     for g, title in found:
         if g in seen:
@@ -82,7 +85,8 @@ def video_objects(found, project, desc, url):
         if not v:
             print('  (no video details for', g, '— add it to videos.json)')
             continue
-        name = project if not title or title.strip().lower() == project.strip().lower() else f'{project} — {title}'
+        base = f'{project} — {kw}' if kw else project
+        name = base if not title or title.strip().lower() == project.strip().lower() else f'{base} ({title})'
         out.append({
             '@type': 'VideoObject', 'name': name, 'description': desc,
             'thumbnailUrl': [THUMB.format(g=g)], 'uploadDate': v[1] + '+00:00', 'duration': v[2],
@@ -127,7 +131,7 @@ def business_graph(L, url, desc, og, slogan=None):
     """Home pages: the business, its services, area served and founder, plus the website itself."""
     biz = {
         '@type': 'ProfessionalService', '@id': SITE + '/#business', 'name': 'CHRLS Production',
-        'alternateName': ['Charles Production', 'CHRLS Prod'],   # CHRLS is said "Charles"
+        'alternateName': ['CHRLS Prod'],
         'url': SITE + url, 'image': SITE + og, 'logo': SITE + '/icon-512.png', 'description': desc,
         'slogan': slogan or SLOGAN[L], 'foundingDate': '2025-10',
         'founder': {'@type': 'Person', '@id': SITE + '/#founder', 'name': 'Dario Charles', 'jobTitle': JOB[L],
@@ -140,10 +144,31 @@ def business_graph(L, url, desc, og, slogan=None):
                                                 for n, d in SERVICES[L]]},
         'sameAs': SAME_AS,
     }
-    site = {'@type': 'WebSite', '@id': SITE + '/#website', 'name': 'CHRLS Production', 'alternateName': ['Charles Production', 'CHRLS'],
+    site = {'@type': 'WebSite', '@id': SITE + '/#website', 'name': 'CHRLS Production', 'alternateName': ['CHRLS'],
             'url': SITE + '/',
             'inLanguage': INLANG[L], 'publisher': {'@id': SITE + '/#business'}}
     return {'@context': 'https://schema.org', '@graph': [biz, site]}
+
+
+FAQ_ITEM = re.compile(r'<details class="faq-item[^"]*">\s*<summary class="faq-q">(.*?)</summary>\s*<p class="faq-a"[^>]*>(.*?)</p>\s*</details>', re.S)
+
+
+def _text(h):
+    return html.unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', h))).replace('\u00a0', ' ').strip()
+
+
+def faq_items(page):
+    """[(question, answer)] of the FAQ written in a built page."""
+    return [(_text(q), _text(a)) for q, a in FAQ_ITEM.findall(page)]
+
+
+def faq_page(page, url):
+    """FAQPage for the questions and answers the page shows (the same words, so they always match)."""
+    qa = faq_items(page)
+    if not qa:
+        return None
+    return {'@type': 'FAQPage', '@id': SITE + url + '#faq', 'url': SITE + url + '#faq',
+            'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in qa]}
 
 
 class Lastmod:
@@ -168,12 +193,13 @@ class Lastmod:
         json.dump(self.data, open(self.path, 'w'), indent=1, sort_keys=True)
 
 
-def llms_txt(projects, cats):
-    """projects: [(cat id, name, url, intro)] in site order; cats: [(id, label)] (French)."""
+def llms_txt(projects, cats, faq=()):
+    """projects: [(cat id, name, url, intro)] in site order; cats: [(id, label, url)] (French);
+    faq: [(question, answer)] from the home page."""
     out = [
         '# CHRLS Production',
         '',
-        '> Vidéaste et pilote de drone indépendant en Belgique. CHRLS Production (CHRLS se prononce « Charles ») réalise des aftermovies de festival, '
+        '> Vidéaste et pilote de drone indépendant en Belgique. CHRLS Production réalise des aftermovies de festival, '
         'des captations multicaméra, des vidéos d’entreprise, des vidéos pour les réseaux sociaux, des images de drone '
         'et des reportages photo. Basé dans le Hainaut (Charleroi, Mons), il se déplace partout en Belgique et à l’étranger.',
         '',
@@ -182,24 +208,28 @@ def llms_txt(projects, cats):
         '',
         '## Pages principales',
         '',
-        f'- [Accueil]({SITE}/fr/) : présentation, méthode, références et formulaire de contact',
+        f'- [Accueil]({SITE}/fr/) : présentation, méthode, références, formulaire de contact et questions fréquentes',
         f'- [Contact]({SITE}/fr/#contact) : formulaire pour un devis ou une question',
-        f'- [Projets]({SITE}/fr/projets/) : tous les projets, par catégorie',
+        f'- Projets : une page par catégorie (liens ci-dessous)',
         f'- [Mentions légales et confidentialité]({SITE}/fr/mentions-legales/)',
         '',
         '## Services',
         '',
     ]
     out += [f'- {n} : {d}' for n, d in SERVICES['fr']]
-    for cid, label in cats:
+    for cid, label, curl in cats:
         items = [p for p in projects if p[0] == cid]
         if not items:
             continue
-        out += ['', f'## Projets — {label}', '']
+        out += ['', f'## Projets — {label}', '', f'Page de la catégorie : {SITE}{curl}', '']
         out += [f'- [{name}]({SITE}{url}) : {intro}' for _, name, url, intro in items]
+    if faq:
+        out += ['', '## Questions fréquentes', '']
+        for q, a in faq:
+            out += [f'- {q} {a}']
     out += ['', '## Autres langues', '',
-            f'- English: {SITE}/en/ (projects: {SITE}/en/projects/)',
-            f'- Nederlands: {SITE}/nl/ (projecten: {SITE}/nl/projecten/)',
+            f'- English: {SITE}/en/',
+            f'- Nederlands: {SITE}/nl/',
             '', '## Réseaux', '']
     out += [f'- {u}' for u in SAME_AS]
     return '\n'.join(out) + '\n'

@@ -1,7 +1,9 @@
 # Builds seo.json: page titles and descriptions in FR / EN / NL (project ones from each page's own intro).
+#   python3 gen_seo.py      (reads pages/*.dc.html, writes seo.json next to this file)
 import html, json, re
 from pathlib import Path
-SRC = Path('/home/claude/site/project')
+HERE = Path(__file__).resolve().parent
+SRC = HERE / 'pages'
 KW = {
   'music':       {'fr': 'vidéo de festival', 'en': 'festival video', 'nl': 'festivalvideo'},
   'multicam':    {'fr': 'captation multicaméra', 'en': 'multi-camera recording', 'nl': 'multicamera-opname'},
@@ -14,6 +16,72 @@ KW = {
   'other':       {'fr': 'réalisation vidéo', 'en': 'video production', 'nl': 'videoproductie'},
   'personal':    {'fr': 'projet vidéo personnel', 'en': 'personal video project', 'nl': 'persoonlijk videoproject'},
 }
+# Project titles naming the town of the shoot (validated with Dario, 15 Dec 2026). Projects not listed keep
+# their category's words (no town for Boulangerie Louise, SBG, Mona Ilsa, BIV Team; 12h de Spa, WEC, RCF
+# and Ronquières already say where they are).
+TITLE_KW = {
+  'MC-KRO': {'fr': 'captation multicaméra à Anvers', 'en': 'multi-camera recording in Antwerp', 'nl': 'multicamera-opname in Antwerpen'},
+  'MC-PAS': {'fr': 'captation multicaméra à Charleroi', 'en': 'multi-camera recording in Charleroi', 'nl': 'multicamera-opname in Charleroi'},
+  'RGCH':   {'fr': 'vidéo de golf près de Mons', 'en': 'golf video near Mons', 'nl': 'golfvideo bij Bergen'},
+  'SSS':    {'fr': 'vidéo de festival à Thuin', 'en': 'festival video in Thuin', 'nl': 'festivalvideo in Thuin'},
+  'EN':     {'fr': 'vidéo de festival à Mons', 'en': 'festival video in Mons', 'nl': 'festivalvideo in Bergen'},
+  'MC-STV': {'fr': 'captation multicaméra à Mons', 'en': 'multi-camera recording in Mons', 'nl': 'multicamera-opname in Bergen'},
+  'MDA':    {'fr': 'vidéo gastronomie à Mons', 'en': 'food & venue video in Mons', 'nl': 'horecavideo in Bergen'},
+  'CSB':    {'fr': 'vidéo sportive à Gerpinnes', 'en': 'sports video in Gerpinnes', 'nl': 'sportvideo in Gerpinnes'},
+  'SER':    {'fr': 'vidéo d’un salon de tatouage à Ciney', 'en': 'tattoo studio video in Ciney', 'nl': 'video van een tattooshop in Ciney'},
+  'DUC':    {'fr': 'vidéo moto au circuit de Mettet', 'en': 'motorcycle video at the Mettet circuit', 'nl': 'motorvideo op het circuit van Mettet'},
+  'CAM':    {'fr': 'vidéo immobilière à Villers-Perwin', 'en': 'real estate video in Villers-Perwin', 'nl': 'vastgoedvideo in Villers-Perwin'},
+  'KIM':    {'fr': 'vidéos immobilières à Charleroi et Thuin', 'en': 'real estate videos in Charleroi and Thuin', 'nl': 'vastgoedvideo’s in Charleroi en Thuin'},
+  'LV':     {'fr': 'vidéo d’un salon de beauté à Walcourt', 'en': 'beauty salon video in Walcourt', 'nl': 'video van een schoonheidssalon in Walcourt'},
+  'ELX':    {'fr': 'vidéo gastronomie à Genval', 'en': 'food & venue video in Genval', 'nl': 'horecavideo in Genval'},
+}
+# video names for Google: the project's words, plus the country where no town is named (not for personal projects)
+IN_BE = {'fr': ' en Belgique', 'en': ' in Belgium', 'nl': ' in België'}
+
+# One page per category of projects: titles worded like a search, descriptions naming the projects
+CATS_SEO = {
+ 'music': {
+  'fr': ('Vidéos de festival et aftermovies en Belgique', 'Aftermovies et vidéos de festivals de musique : Ronquières Festival, Energy, Scène sur Sambre. Vidéaste et pilote de drone dans le Hainaut, en Belgique.'),
+  'en': ('Festival videos and aftermovies in Belgium', 'Aftermovies and music festival videos: Ronquières Festival, Energy, Scène sur Sambre. Videographer and drone pilot based in Hainaut, Belgium.'),
+  'nl': ('Festivalvideo’s en aftermovies in België', 'Aftermovies en video’s van muziekfestivals: Ronquières Festival, Energy, Scène sur Sambre. Videograaf en dronepiloot uit Henegouwen, België.')},
+ 'multicam': {
+  'fr': ('Captation multicaméra de DJ sets et concerts', 'Des DJ sets filmés à plusieurs caméras, montés et étalonnés : STV, Kromatiek, PASSSHØK. Captation multicaméra en Belgique par CHRLS Production.'),
+  'en': ('Multi-camera recording of DJ sets and concerts', 'DJ sets filmed with several cameras, edited and colour graded: STV, Kromatiek, PASSSHØK. Multi-camera recording in Belgium by CHRLS Production.'),
+  'nl': ('Multicamera-opnames van dj-sets en concerten', 'Dj-sets gefilmd met meerdere camera’s, gemonteerd en kleurgecorrigeerd: STV, Kromatiek, PASSSHØK. Multicamera-opnames in België door CHRLS Production.')},
+ 'sports': {
+  'fr': ('Vidéo sportive pour clubs et événements', 'Clubs, terrains et événements sportifs filmés au sol et au drone : Rugby Club Frameries, Centre Sportif du Bertransart, Royal Golf Club du Hainaut.'),
+  'en': ('Sports videos for clubs and events', 'Clubs, grounds and sports events filmed on the ground and from the air: Rugby Club Frameries, Centre Sportif du Bertransart, Royal Golf Club du Hainaut.'),
+  'nl': ('Sportvideo’s voor clubs en evenementen', 'Clubs, terreinen en sportevenementen gefilmd vanaf de grond en vanuit de lucht: Rugby Club Frameries, Centre Sportif du Bertransart, Royal Golf Club du Hainaut.')},
+ 'motorsports': {
+  'fr': ('Vidéo et photo de sport automobile et moto', 'Endurance à Spa-Francorchamps (WEC, 12h de Spa) et Ducati Days à Mettet : les vidéos et photos de sports mécaniques de CHRLS Production.'),
+  'en': ('Motorsport video and photography', 'Endurance racing at Spa-Francorchamps (WEC, Spa 12 Hours) and Ducati Days in Mettet: motorsport videos and photos by CHRLS Production.'),
+  'nl': ('Motorsportvideo en -fotografie', 'Endurance op Spa-Francorchamps (WEC, 12 Uur van Spa) en Ducati Days in Mettet: motorsportvideo’s en -foto’s door CHRLS Production.')},
+ 'build': {
+  'fr': ('Vidéo drone : bâtiment, terrassement et jardins', 'Chantiers, terrassement, parcs et jardins filmés au sol et au drone pour SBG Concept et Natur’Arbor. Des vidéos pour les entreprises du bâtiment en Belgique.'),
+  'en': ('Drone video for construction and landscaping', 'Building sites, earthworks, parks and gardens filmed on the ground and by drone for SBG Concept and Natur’Arbor. Videos for construction companies in Belgium.'),
+  'nl': ('Dronevideo voor bouw en buitenaanleg', 'Werven, grondwerken, parken en tuinen gefilmd vanaf de grond en met de drone voor SBG Concept en Natur’Arbor. Video’s voor bouwbedrijven in België.')},
+ 'realestate': {
+  'fr': ('Vidéo immobilière et drone dans le Hainaut', 'Des visites vidéo de biens à vendre ou à louer, au sol et au drone, pour Kimmo et Camimax : vidéos immobilières pour les réseaux sociaux dans le Hainaut.'),
+  'en': ('Real estate video and drone in Hainaut', 'Video tours of properties for sale or rent, on the ground and by drone, for Kimmo and Camimax: real estate videos for social media in Hainaut, Belgium.'),
+  'nl': ('Vastgoedvideo en drone in Henegouwen', 'Videorondleidingen van panden te koop of te huur, vanaf de grond en met de drone, voor Kimmo en Camimax: vastgoedvideo’s voor sociale media in Henegouwen.')},
+ 'hospitality': {
+  'fr': ('Vidéo pour restaurants, domaines et réceptions', 'Restaurant, boulangerie, domaine viticole, décoration de mariage : des vidéos qui donnent envie, pour L’élixir des sens, le Domaine Mont des Anges et d’autres.'),
+  'en': ('Videos for restaurants, wineries and events', 'A restaurant, a bakery, a wine estate, wedding decoration: mouth-watering videos for L’élixir des sens, Domaine Mont des Anges and more.'),
+  'nl': ('Video’s voor restaurants, wijndomeinen en recepties', 'Een restaurant, een bakkerij, een wijndomein, huwelijksdecoratie: video’s die zin geven, voor L’élixir des sens, Domaine Mont des Anges en meer.')},
+ 'corporate': {
+  'fr': ('Vidéo d’entreprise et interviews en Belgique', 'Interviews, portraits d’équipe et vidéos pour les réseaux sociaux : les vidéos d’entreprise de CHRLS Production, comme pour BIV Team.'),
+  'en': ('Corporate videos and interviews in Belgium', 'Interviews, team portraits and social media videos: the corporate work of CHRLS Production, as for BIV Team.'),
+  'nl': ('Bedrijfsvideo’s en interviews in België', 'Interviews, teamportretten en video’s voor sociale media: het bedrijfswerk van CHRLS Production, zoals voor BIV Team.')},
+ 'other': {
+  'fr': ('Vidéos pour commerces et indépendants', 'Salon de tatouage, salon de beauté : des vidéos courtes et soignées pour les commerces et les indépendants, comme La Serre et LV Atelier.'),
+  'en': ('Videos for shops and independent businesses', 'A tattoo studio, a beauty salon: short, polished videos for shops and independent businesses, such as La Serre and LV Atelier.'),
+  'nl': ('Video’s voor winkels en zelfstandigen', 'Een tattooshop, een schoonheidssalon: korte, verzorgde video’s voor winkels en zelfstandigen, zoals La Serre en LV Atelier.')},
+ 'personal': {
+  'fr': ('Projets personnels : éclipse, montagne et moto', 'Une éclipse, une randonnée sur le plateau d’Emparis et la moto : les projets personnels de CHRLS Production, vidéaste et pilote de drone.'),
+  'en': ('Personal projects: eclipse, mountains and motorcycle', 'An eclipse, a hike on the Emparis plateau and motorcycle rides: the personal projects of CHRLS Production, videographer and drone pilot.'),
+  'nl': ('Persoonlijke projecten: zonsverduistering, bergen en motor', 'Een zonsverduistering, een trektocht op het plateau van Emparis en motorritten: de persoonlijke projecten van CHRLS Production, videograaf en dronepiloot.')},
+}
+
 cat_js = (SRC / 'Categorie-FR.dc.html').read_text()
 PROJ = json.loads(re.search(r'const PROJ = (\[.*?\]);', cat_js, re.S).group(1))
 CAT = {re.match(r'Projet-(.+)-FR\.dc\.html', p['href']).group(1): p['cat'] for p in PROJ}
@@ -69,14 +137,6 @@ seo = {
          'h1': 'CHRLS Production, videograaf en dronepiloot in Henegouwen, België',
          'zone': 'Vanuit Henegouwen (Charleroi, Bergen) werk ik in heel België en in het buitenland.'},
  },
- 'projects': {
-  'fr': {'title': 'Projets vidéo, drone & photo — CHRLS Production',
-         'desc': 'Festivals, multicaméra, sport, sports mécaniques, immobilier, gastronomie, entreprises : les projets vidéo et drone de CHRLS Production en Belgique.'},
-  'en': {'title': 'Video, drone & photo projects — CHRLS Production',
-         'desc': 'Festivals, multi-camera, sport, motorsport, real estate, food and corporate: the video and drone projects of CHRLS Production in Belgium.'},
-  'nl': {'title': 'Video-, drone- & fotoprojecten — CHRLS Production',
-         'desc': 'Festivals, multicamera, sport, motorsport, vastgoed, horeca en bedrijven: de video- en droneprojecten van CHRLS Production in België.'},
- },
  'legal': {
   'fr': {'title': 'Mentions légales & confidentialité — CHRLS Production', 'desc': 'Mentions légales, données personnelles et cookies du site CHRLS Production.'},
   'en': {'title': 'Legal notice & privacy — CHRLS Production', 'desc': 'Legal notice, personal data and cookies of the CHRLS Production website.'},
@@ -88,14 +148,17 @@ seo = {
   'nl': {'title': 'Pagina niet gevonden — CHRLS Production', 'desc': 'Deze pagina is weggeknipt bij de montage.'},
  },
  'project': {},
+ 'cats': {cid: {L: {'title': f'{t} | CHRLS Production', 'desc': d} for L, (t, d) in v.items()} for cid, v in CATS_SEO.items()},
 }
 for code, cat in CAT.items():
     seo['project'][code] = {}
     for L in ('fr', 'en', 'nl'):
         t = (SRC / f'Projet-{code}-{L.upper()}.dc.html').read_text()
         name = html.unescape(re.search(r'<title>(.*?) — CHRLS Production</title>', t).group(1))
-        seo['project'][code][L] = {'title': f'{name} — {KW[cat][L]} | CHRLS Production', 'desc': clip(intro(t), L=L), 'cat': cat, 'name': name}
-json.dump(seo, open('/tmp/site_build/src/seo.json', 'w'), ensure_ascii=False, indent=1)
+        kw = TITLE_KW.get(code, KW[cat])[L]
+        vkw = kw if code in TITLE_KW or cat == 'personal' else kw + IN_BE[L]
+        seo['project'][code][L] = {'title': f'{name} — {kw} | CHRLS Production', 'desc': clip(intro(t), L=L), 'cat': cat, 'name': name, 'vkw': vkw}
+json.dump(seo, open(HERE / 'seo.json', 'w'), ensure_ascii=False, indent=1)
 for code in list(CAT):
     for L in ('fr','en','nl'):
         d = seo['project'][code][L]
