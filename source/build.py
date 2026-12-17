@@ -575,7 +575,8 @@ def finalize():
                 if l2 in alts:
                     head.append(f'<link rel="alternate" hreflang="{l2}" href="{SITE}{alts[l2]}">')
             if group == 'V3':
-                head.append(f'<link rel="alternate" hreflang="x-default" href="{SITE}/">')
+                # the home for every other language: the English one (the bare address redirects, so it can't be it)
+                head.append(f'<link rel="alternate" hreflang="x-default" href="{SITE}/en/">')
         else:
             head.append('<meta name="robots" content="noindex">')
         loc = {'fr': 'fr_BE', 'en': 'en_GB', 'nl': 'nl_BE'}[L]
@@ -743,7 +744,7 @@ def write_sitemap(entries):
             if l2 in alts:
                 lines.append(f'    <xhtml:link rel="alternate" hreflang="{l2}" href="{SITE}{alts[l2]}"/>')
         if is_home:
-            lines.append(f'    <xhtml:link rel="alternate" hreflang="x-default" href="{SITE}/"/>')
+            lines.append(f'    <xhtml:link rel="alternate" hreflang="x-default" href="{SITE}/en/"/>')
         lines.append('  </url>')
     lines.append('</urlset>')
     (OUT / 'sitemap.xml').write_text('\n'.join(lines) + '\n')

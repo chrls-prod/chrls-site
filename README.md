@@ -8,7 +8,7 @@ Hébergé sur Netlify. Chaque envoi sur la branche `main` est mis en ligne autom
 - `site/` : le site publié, déjà prêt. Les pages sont en HTML statique, lisibles sans JavaScript (bon pour Google).
   - `/fr/`, `/en/`, `/nl/` : accueil (avec la FAQ sous le formulaire) ; `/fr/projets/<catégorie>/` (`/en/projects/…`, `/nl/projecten/…`) : une page par catégorie (Musique, Multicaméra…) ; `/fr/projets/<projet>/` : projets ; mentions légales ; pages 404.
   - `assets/` : images (WebP), vidéo d'accueil, polices (hébergées ici, aucun appel à Google Fonts), script `dc-lite`.
-  - `_redirects` : `/` ouvre la bonne langue (langue du navigateur, ou celle choisie sur le site : cookie `nf_lang`) ; `.be` et `www` renvoient vers chrlsproduction.com ; l'ancienne liste `/fr/projets/` ouvre la première catégorie (un ancien lien `#catégorie` est renvoyé vers la page de sa catégorie) ; 404 dans la bonne langue.
+  - `_redirects` : `/` ouvre la bonne langue (langue du navigateur, ou celle choisie sur le site : cookie `nf_lang` ; français et néerlandais → leur accueil, anglais et autres langues courantes → anglais ; sans langue, comme Google, → accueil français en 301, pour que Google indexe chaque accueil à sa propre adresse) ; `.be` et `www` renvoient vers chrlsproduction.com ; l'ancienne liste `/fr/projets/` ouvre la première catégorie (un ancien lien `#catégorie` est renvoyé vers la page de sa catégorie) ; 404 dans la bonne langue.
   - `_headers` : en-têtes de sécurité et mise en cache des fichiers.
   - `sitemap.xml`, `robots.txt`, icônes.
 - `netlify/functions/submission-created.mjs` : après chaque message du formulaire, l'envoie à Dario et envoie au visiteur une copie de son message (variables `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` réglées dans Netlify).

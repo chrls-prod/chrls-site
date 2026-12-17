@@ -6,10 +6,15 @@ https://chrlsproduction.be/*       https://chrlsproduction.com/:splat  301!
 http://www.chrlsproduction.be/*    https://chrlsproduction.com/:splat  301!
 https://www.chrlsproduction.be/*   https://chrlsproduction.com/:splat  301!
 
-# The home address opens in the visitor's language (a language picked on the site is remembered: nf_lang cookie)
+# The home address opens in the visitor's language (a language picked on the site is remembered: nf_lang cookie;
+# Netlify looks at the browser's first language only, and "de" also covers "de-at", "de-ch"…):
+# French and Dutch speakers get their home, English and the other common languages get the English home.
+# A request with no language at all (Google, link previews) goes to the French home for good (301): Google then
+# indexes each home at its own address, instead of filing the English home under chrlsproduction.com
 /  /fr/  302  Language=fr,fr-be,fr-fr,fr-lu,fr-ch,fr-ca
 /  /nl/  302  Language=nl,nl-be,nl-nl
-/  /en/  302
+/  /en/  302  Language=en,de,es,it,pt,pl,ro,ru,uk,tr,ar,he,fa,hi,zh,ja,ko,th,vi,id,ms,sv,da,nb,no,nn,fi,is,cs,sk,sl,hr,sr,bs,hu,el,bg,lt,lv,et,ca,eu,gl,sq,mk
+/  /fr/  301
 
 # The projects have one page per category: the old list address opens the first category
 # (an old link with #category is then sent on to that category's page by the page itself)
