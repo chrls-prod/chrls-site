@@ -6,6 +6,10 @@ https://chrlsproduction.be/*       https://chrlsproduction.com/:splat  301!
 http://www.chrlsproduction.be/*    https://chrlsproduction.com/:splat  301!
 https://www.chrlsproduction.be/*   https://chrlsproduction.com/:splat  301!
 
+# Short links for Instagram DMs (free resources): 302, so they can point elsewhere later
+/recap   /fr/ressources/recap-2026/  302
+/fusion  /fr/ressources/recap-2026/  302
+
 # The home address opens in the visitor's language (a language picked on the site is remembered: nf_lang cookie;
 # Netlify looks at the browser's first language only, and "de" also covers "de-at", "de-ch"…):
 # French and Dutch speakers get their home, English and the other common languages get the English home.
