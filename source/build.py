@@ -546,6 +546,8 @@ def finalize():
         s = (BUILD / (pinfo['file'] + '.pre')).read_text()
         # drop the prerender switch; block templates go before the scripts
         s = s.replace('<script>window.__DC_PRERENDER=1</script>', '')
+        # the © line carries the year of the build (the canvas keeps the year it was drawn in)
+        s = seo_extra.copyright_year(s)
         tpls = re.findall(r'<template data-dc-b="\d+">.*?</template>', s, re.S)
         for t in tpls:
             s = s.replace(t, '', 1)
@@ -635,6 +637,9 @@ def finalize():
     # Pages added by hand outside the canvas (free resources…): copied as they are
     if (HERE / 'extra').exists():
         shutil.copytree(HERE / 'extra', OUT, dirs_exist_ok=True)
+        for f in (HERE / 'extra').rglob('*.html'):
+            dst = OUT / f.relative_to(HERE / 'extra')
+            dst.write_text(seo_extra.copyright_year(dst.read_text()))
     print('finalized', len(man['pages']), 'pages,', len(sitemap), 'in the sitemap')
 
 

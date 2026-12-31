@@ -11,10 +11,21 @@
   INDEXNOW_KEY     the IndexNow key (public by design): Bing and the other IndexNow engines are told
                    which pages changed after each publish (netlify/functions/deploy-succeeded.mjs).
 """
-import datetime, hashlib, html, json, re
+import datetime, hashlib, html, json, os, re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+
+
+def build_date():
+    """The day the build is for (YYYY-MM-DD): BUILD_DATE if set (a build made the day before it goes live), else today.
+    It gives the sitemap date of the pages that change and the year of the © line."""
+    return os.environ.get('BUILD_DATE') or datetime.date.today().isoformat()
+
+
+def copyright_year(text):
+    """« © 2026 CHRLS Production » -> the year of the build, on every page."""
+    return re.sub(r'© 20\d\d CHRLS Production', f'© {build_date()[:4]} CHRLS Production', text)
 SITE = 'https://chrlsproduction.com'
 LIB = '822183'
 THUMB = 'https://vz-4afc2b74-393.b-cdn.net/{g}/thumbnail.jpg'
@@ -117,7 +128,9 @@ SERVICES = {
            ('Fotoreportages', 'Motorsport, evenementen, achter de schermen en locaties.')],
 }
 SAME_AS = ['https://www.instagram.com/chrls.prod/', 'https://www.youtube.com/@CHRLS.PRODUCTION',
-           'https://www.linkedin.com/in/dario-charles-692b383a6/']
+           'https://www.linkedin.com/in/dario-charles-692b383a6/',
+           'https://www.facebook.com/61582064405156',                    # page Facebook « CHRLS PROD » (by id: survives a rename)
+           'https://www.google.com/maps?cid=6111148595611115535']        # fiche Google CHRLS PRODUCTION
 JOB = {'fr': 'Vidéaste et pilote de drone', 'en': 'Videographer and drone pilot', 'nl': 'Videograaf en dronepiloot'}
 REGION = {'fr': 'Hainaut', 'en': 'Hainaut', 'nl': 'Henegouwen'}
 COUNTRY = {'fr': 'Belgique', 'en': 'Belgium', 'nl': 'België'}
@@ -176,11 +189,15 @@ class Lastmod:
     def __init__(self, path=HERE / 'lastmod.json'):
         self.path = path
         self.data = json.load(open(path)) if path.exists() else {}
-        self.today = datetime.date.today().isoformat()
+        self.today = build_date()
 
     # Style and scripts are left out of the fingerprint: a design tweak is not new content for Google.
+    # The footer too (© year, VAT number, address): it is the same on every page, and Google says a new
+    # copyright year is not a significant update (https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap).
     # Text, links, pictures and structured data (JSON-LD) still count.
-    NOISE = re.compile(r'<style\b[^>]*>.*?</style>|<script\b(?![^>]*application/ld\+json)[^>]*>.*?</script>|\sstyle="[^"]*"', re.S | re.I)
+    # Changing this pattern changes every fingerprint: migrate lastmod.json first (same dates, new fingerprints).
+    NOISE = re.compile(r'<style\b[^>]*>.*?</style>|<script\b(?![^>]*application/ld\+json)[^>]*>.*?</script>|\sstyle="[^"]*"'
+                       r'|<footer\b[^>]*>.*?</footer>', re.S | re.I)
 
     def stamp(self, url, text):
         h = hashlib.sha256(self.NOISE.sub('', text).encode()).hexdigest()[:16]

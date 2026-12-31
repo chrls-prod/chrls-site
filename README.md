@@ -25,7 +25,8 @@ Hébergé sur Netlify. Chaque envoi sur la branche `main` est mis en ligne autom
   - `seo_extra.py` : lecteurs Bunny chargés au clic, données structurées (entreprise, services, vidéos nommées avec leur type et leur lieu, FAQ reprise telle qu'écrite sur la page), `llms.txt`, dates du plan du site.
   - `videos.json` : pour chaque vidéo Bunny, date d'envoi et durée (fiches vidéo Google) ; à compléter quand une vidéo est ajoutée (la page d'intégration Bunny les donne).
   - `img_names.json` / `img_alts.json` : noms de fichiers et textes alternatifs (FR / EN / NL) des photos.
-  - `lastmod.json` : empreinte et date de dernière modification de chaque page (le plan du site ne change de date que si la page change).
+  - `lastmod.json` : empreinte et date de dernière modification de chaque page (le plan du site ne change de date que si la page change). Le style, les scripts et le pied de page (©, TVA, adresse) ne comptent pas : un nouveau © n'est pas une mise à jour importante pour Google. Changer cette règle change toutes les empreintes : migrer `lastmod.json` avant (mêmes dates, nouvelles empreintes).
+  - Année du © : celle du build. `BUILD_DATE=AAAA-MM-JJ` (variable d'environnement) construit pour un autre jour, par exemple la veille d'une mise en ligne programmée : il donne l'année du © et la date des pages qui changent. `python3 build.py finalize` seul suffit tant que les rendus de Chrome (`*.pre` dans `work_dir`) sont à jour.
 
 ## Modifier le site
 
