@@ -15,6 +15,7 @@ Hébergé sur Netlify. Chaque envoi sur la branche `main` est mis en ligne autom
 - `netlify/functions/check-email.mjs` : vérifie qu'un domaine d'adresse e-mail peut recevoir des messages (formulaire).
 - `netlify/functions/deploy-succeeded.mjs` : après chaque mise en ligne, signale à Bing (IndexNow) les pages modifiées ce jour-là (date `lastmod` du plan du site).
 - `site/llms.txt` : résumé du site pour les assistants IA ; `site/<clé>.txt` : la clé IndexNow (publique).
+- `source/extra/` : pages ajoutées à la main, hors canvas (ex. la ressource gratuite `/fr/ressources/recap-2026/`, non indexée, liens courts `/recap` et `/fusion`). `build.py` les recopie telles quelles dans `site/` : les modifier aux deux endroits.
 - `source/` : de quoi reconstruire le site depuis les pages du canvas Claude Design.
   - `pages/*.dc.html` : les pages du canvas au moment de la mise en ligne.
   - `build.py` : prépare les pages (liens propres, images, formulaire, SEO), les fait rendre une fois par Chrome sans écran, puis écrit `site/`. La page Projets du canvas (`Categorie-XX`) est rendue une fois par catégorie. Réglages dans `config.json` (modèle : `config.example.json`).

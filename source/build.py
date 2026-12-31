@@ -632,6 +632,9 @@ def finalize():
         'theme_color': '#0A0A0B', 'background_color': '#0A0A0B', 'display': 'browser'}, indent=1))
     shutil.copyfile(HERE / '_redirects', OUT / '_redirects')
     shutil.copyfile(HERE / '_headers', OUT / '_headers')
+    # Pages added by hand outside the canvas (free resources…): copied as they are
+    if (HERE / 'extra').exists():
+        shutil.copytree(HERE / 'extra', OUT, dirs_exist_ok=True)
     print('finalized', len(man['pages']), 'pages,', len(sitemap), 'in the sitemap')
 
 
